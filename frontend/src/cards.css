@@ -1,193 +1,124 @@
-.plazas-grid,
-.tasks-grid {
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+}
+ 
+.status-text {
+  grid-column: 1 / -1; /* ocupa todo el ancho del grid, no una sola columna */
+  text-align: center;
+  padding: 32px 0;
+  color: var(--color-text-muted);
+}
+ 
+.status-error {
+  color: #b63737;
+}
+ 
+/* ===== Mobile first: una columna por default ===== */
+.plazas-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+ 
+.plaza-card {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-.plazas-grid {
-  width: 100%;
-}
-
-.tasks-grid {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-}
-
-.plaza-card,
-.task-card {
-  display: block;
-  padding: 0;
-  background: transparent;
-  border: none;
   text-align: left;
-  color: inherit;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-  cursor: pointer;
-}
-
-.plaza-card:hover,
-.task-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-soft);
-}
-
-.plaza-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.plaza-card-image,
-.task-card-image {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  transition: transform 0.2s, box-shadow 0.2s;
   width: 100%;
-  height: 320px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, rgba(59, 160, 81, 0.08), rgba(167, 194, 60, 0.05));
+}
+ 
+.plaza-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+ 
+.plaza-card-image {
+  position: relative;
+  aspect-ratio: 16 / 9; /* consistente sin importar el tamaño de pantalla */
+  background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-lime) 100%);
   background-size: cover;
   background-position: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.plaza-card-image::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: transparent;
-  transition: background 0.18s ease;
-}
-
-.plaza-card:hover .plaza-card-image::after {
-  background: rgba(173, 255, 47, 0.12); /* lime green overlay on hover */
-}
-
-.plaza-image-title {
-  position: absolute;
-  left: 18px;
-  bottom: 12px;
-  margin: 0;
-  font-size: 2.6rem;
-  line-height: 1;
-  color: #0b0b0b;
-  font-weight: 800;
-  text-shadow: 0 1px 0 rgba(255,255,255,0.6);
-}
-
-.plaza-id {
-  font-size: 0.95rem;
-  color: var(--color-text-muted);
-}
-
-.plaza-card-body h2,
-.task-card-body h3 {
-  margin: 0;
-  font-size: 1.14rem;
-}
-
-.plaza-card-body p,
-.task-card-body p {
-  margin: 8px 0 0;
-  color: var(--color-text-muted);
-  line-height: 1.6;
-}
-
-.plaza-card-footer {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
+  padding: 16px;
+}
+ 
+.plaza-image-title {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.1rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+ 
+.plaza-card-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+ 
+.plaza-id {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-brand);
+}
+ 
+.plaza-card-body p {
+  margin: 0;
   color: var(--color-text-muted);
-  font-weight: 600;
-  padding: 12px 6px 0;
 }
-
-.plaza-card-footer .arrow {
-  font-size: 1.25rem;
+ 
+.plaza-card-footer {
+  margin-top: auto; /* empuja el footer al fondo aunque el texto de arriba varíe en alto */
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-
-.status-text {
-  grid-column: 1 / -1;
-  padding: 20px 18px;
-  border-radius: var(--radius-card);
-  background: var(--color-bg-card);
+ 
+.plaza-card-footer > span {
+  font-weight: 700;
   color: var(--color-text-dark);
 }
-
-.status-error {
-  color: #a63b3b;
-}
-
-.task-card {
-  min-height: 240px;
-}
-
-.task-card-body h3 {
-  font-size: 1.1rem;
-}
-
-.task-card-body p {
-  margin: 12px 0 0;
-}
-
-.task-card-footer {
-  margin-top: auto;
-  color: var(--color-text-muted);
-  font-weight: 700;
-}
-
-/* Carousel styles */
-.tasks-carousel {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.tasks-track {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  padding: 8px 4px;
-  -webkit-overflow-scrolling: touch;
-}
-
-.task-card.small {
-  min-width: 260px;
-  max-width: 260px;
-  flex: 0 0 260px;
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  box-shadow: none;
-}
-
-.task-card.xsmall {
-  min-width: 220px;
-  max-width: 220px;
-  flex: 0 0 220px;
-  padding: 10px;
-  border-radius: 10px;
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  box-shadow: none;
-}
-
-.carousel-btn {
-  background: rgba(0,0,0,0.06);
-  border: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+ 
+.btn-votar {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  font-size: 1.4rem;
-  cursor: pointer;
+  gap: 6px;
+  background: var(--color-brand);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 8px 14px;
+  border-radius: 999px;
+  min-height: 40px; /* área táctil cómoda */
 }
-
-.carousel-prev { margin-right: 8px; }
-.carousel-next { margin-left: 8px; }
-
-.tasks-track::-webkit-scrollbar { height: 8px; }
-.tasks-track::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 8px; }
+ 
+.btn-votar:hover {
+  opacity: 0.9;
+}
+ 
+.arrow {
+  color: var(--color-text-muted);
+}
+ 
+/* ===== A partir de tablet, el grid pasa a varias columnas ===== */
+@media (min-width: 640px) {
+  .plazas-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+ 
+@media (min-width: 1024px) {
+  .plazas-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

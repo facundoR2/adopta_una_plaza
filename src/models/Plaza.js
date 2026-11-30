@@ -29,6 +29,11 @@ const plazaSchema = new mongoose.Schema({
             autor: String
         }
     ],
+    imagen: {
+    type: String,
+    trim: true,
+    match: [/^https:\/\/res\.cloudinary\.com\/.+\/image\/upload\/.+/, 'La imagen debe ser una URL de Cloudinary']
+    },
     adoptada:{
         type: Boolean,
         default: false

@@ -1,10 +1,8 @@
-import React, { useEffect,useState } from 'react'
-import NavBar from '../components/NavBar.jsx';
-import Footer from '../components/Footer.jsx';
-import '../styles/pages/AdminDashboard.css';
+import { useEffect, useState } from 'react'
+import '../styles/pages/Dashboard.css';
 import { getNoticiasAdmin } from '../services/noticiaService.js';
 import ABMNoticias from '../components/ABMNoticias.jsx';
-// import ABMJornadas from '../components/ABMJornadas.jsx';
+import ABMJornadas from '../components/ABMJornadas.jsx';
 
 export default function AdminDashboard({ user, onGoToHome, onGoToPlazas, onGoToLogin, onLogout }) {
   const [seccionActiva, setSeccionActiva] = useState('noticias'); // 'noticias' o 'jornadas'
@@ -27,19 +25,27 @@ export default function AdminDashboard({ user, onGoToHome, onGoToPlazas, onGoToL
   };
 
   useEffect(() => {
-    cargarDatos();
-  }, [])
+    let componenteActivo = true;
+    getNoticiasAdmin()
+      .then((data) => {
+        if (componenteActivo) setNoticias(data);
+      })
+      .catch((err) => {
+        if (!componenteActivo) return;
+        console.error('Error cargando el dashboard de admin:', err);
+        setError('No se pudieron cargar las noticias. Intentá de nuevo en unos segundos.');
+      })
+      .finally(() => {
+        if (componenteActivo) setLoading(false);
+      });
+
+    return () => {
+      componenteActivo = false;
+    };
+  }, []);
 
   return (
       <div className="admin-dashboard">
-        <NavBar
-            active="admin"
-            onGoToHome={onGoToHome}
-            onGoToPlazas={onGoToPlazas}
-            onGoToLogin={onGoToLogin}
-            onLogout={onLogout}
-            user={user}
-        />
 
         <main className="dashboard-container">
           {/*------seccion HERO--------- */}
@@ -87,20 +93,12 @@ export default function AdminDashboard({ user, onGoToHome, onGoToPlazas, onGoToL
 
                 {seccionActiva === 'jornadas' && (
                     <section className="dashboard-panel">
-                      <div className="panel-header">
-                        <div>
-                          <p className="eyebrow">Campañas</p>
-                          <h2>Jornadas de trabajo</h2>
-                        </div>
-                      </div>
-                      {/* Acá va <ABMJornadas /> cuando lo armemos */}
-                      <p className="texto-cargando">Sección de jornadas — todavía sin implementar.</p>
+                      <ABMJornadas />
                     </section>
                 )}
               </>
           )}
         </main>
-        <Footer onGoToPlazas={onGoToPlazas} />
       </div>
   )
 }

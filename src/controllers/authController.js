@@ -5,75 +5,47 @@ const Plaza = require('../models/Plaza');
 const jwt = require('jsonwebtoken');
 //funcionalidad para registrar el usuario.
 
-const registrarUsuarioYAdopcion = async (req, res) => {
-    //comienza transaccion.
-    console.log('comienza authController');
-    //variables locales para rollback.
-    let nuevoUsuarioGuardado = null;
-    let nuevaAdopcionGuardada = null;
+async function registrarUsuario(req, res) {
     try {
-        const { nombre, apellido, email, password, esGrupo, plazaId } = req.body;
-
-        //validar si existe el usuario.
-        const existeUsuario = await Usuario.findOne({ email });
-        if (existeUsuario) {
-            return res.status(400).json({ mensaje: 'El correo ya está registrado'});
+        const { nombre, apellido, email, password } = req.body;
+        const datos = [nombre, apellido, email, password];
+        if (!datos.every((v) => typeof v === 'string' && v.trim())) {
+            return res.status(400).json({ mensaje: 'Completá todos los campos' });
         }
-        //verificar si plaza existe.
-        const plazaExiste = await Plaza.findById(plazaId);
-        if(!plazaExiste) {
-            return res.status(404).json({ mensaje: ' La plaza seleccionada no existe'});
-        }else{
-            console.log('id de plaza identificado.!');
+        if (password.length < 8) {
+            return res.status(400).json({ mensaje: 'La contraseña debe tener al menos 8 caracteres' });
         }
-        const tipo = esGrupo ? 'grupo' : 'voluntario';
-        //crear usuario.
-        nuevoUsuarioGuardado = await Usuario.create({
-            nombre,
-            apellido,
-            email,
-            password,
-            tipo
+        const emailSano = email.trim().toLowerCase(); // igual que en el login
+        if (await Usuario.findOne({ email: emailSano })) {
+            return res.status(400).json({ mensaje: 'El correo ya está registrado' });
+        }
+        const usuario = await Usuario.create({
+            nombre: nombre.trim(), apellido: apellido.trim(), email: emailSano, password
         });
-
-        // crear adopcion vinculando usuario con plaza seleccionada.
-        console.log("iniciando creacion de adopcion.");
-        nuevaAdopcionGuardada = await Adopcion.create({
-            usuario: nuevoUsuarioGuardado._id,
-            plaza: plazaId,
-            estado: 'activa'
-        });
-
-        // si pasa, muestro una respuesta exitosa.
         res.status(201).json({
-            mensaje: 'Registro y adopcíon exitosos',
-            usuario: {
-                id: nuevoUsuarioGuardado._id,
-                nombre: nuevoUsuarioGuardado.nombre,
-                email: nuevoUsuarioGuardado.email,
-                rol: nuevoUsuarioGuardado.rol,
-                tipo: nuevoUsuarioGuardado.tipo
-            }
+            mensaje: 'Registro exitoso',
+            usuario: { _id: usuario._id, nombre: usuario.nombre, email: usuario.email, rol: usuario.rol }
         });
-        console.log("iniciando cleaning.");
-        //luego de generar el usuario limpiamos.
-        nuevoUsuarioGuardado = null;
-        nuevaAdopcionGuardada = null;
-        console.log("registro Completado.");
-
     } catch (error) {
-        //si surge error, se hace rollback de los cambios en BD.
-        console.log("Error Detectado: iniciando rollBack manual.",error);
-        if(nuevoUsuarioGuardado) {
-            await Usuario.findByIdAndDelete(nuevoUsuarioGuardado._id);
-            console.log("Rollback completado: usuario eliminado por error en adopcion");
-            await Adopcion.findByIdAndDelete(nuevaAdopcionGuardada._id);
-            console.log("Rollback completado: adopcion eliminada.");
-        }
         res.status(500).json({ mensaje: 'Error en el servidor al registrar', error: error.message });
     }
-};
+}
 
+async function adoptarPlaza(req, res) {
+    try {
+        const { plazaId, esGrupo } = req.body;
+        if (!mongoose.isValidObjectId(plazaId)) return res.status(400).json({ mensaje: 'Plaza inválida' });
+        if (!(await Plaza.findById(plazaId))) return res.status(404).json({ mensaje: 'La plaza no existe' });
+        const yaAdopta = await Adopcion.findOne({ usuario: req.usuario._id, plaza: plazaId, estado: 'activa' });
+        if (yaAdopta) return res.status(409).json({ mensaje: 'Ya participás en esta plaza' });
+
+        const adopcion = await Adopcion.create({ usuario: req.usuario._id, plaza: plazaId, estado: 'activa' });
+        await Usuario.findByIdAndUpdate(req.usuario._id, { tipo: esGrupo ? 'grupo' : 'voluntario' });
+        res.status(201).json({ mensaje: 'Adopción exitosa', adopcion });
+    } catch (error) {
+        res.status(500).json({ mensaje: 'Error en el servidor al adoptar', error: error.message });
+    }
+}
 
 
 
@@ -149,4 +121,4 @@ const validarLogin = async (req, res) => {
     }
 };
 
-module.exports = { registrarUsuarioYAdopcion, verificarEmail, validarLogin };
+module.exports = { registrarUsuario, adoptarPlaza, verificarEmail, validarLogin };

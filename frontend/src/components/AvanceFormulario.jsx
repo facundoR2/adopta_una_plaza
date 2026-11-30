@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import SubidorImagenes from './uploaderImagenes.jsx';
 import { crearAvance } from '../services/avanceService.js';
 
@@ -6,6 +6,7 @@ export default function AvanceFormulario({ actividadId, onAvanceCreado }) {
     const [texto, setTexto] = useState('');
     const [fotos, setFotos] = useState([]);
     const [enviando, setEnviando] = useState(false);
+    const [subiendoFotos, setSubiendoFotos] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -26,7 +27,7 @@ export default function AvanceFormulario({ actividadId, onAvanceCreado }) {
             console.error(error);
             alert(error.message);
         } finally {
-            setEnviado(false);
+            setEnviando(false);
         }
     };
 
@@ -48,11 +49,12 @@ export default function AvanceFormulario({ actividadId, onAvanceCreado }) {
                     onChange={setFotos}
                     multiple
                     folder="avances"
+                    onUploadingChange={setSubiendoFotos}
                 />
             </div>
 
-            <button type="submit" className="btn-save" disabled={enviando}>
-                {enviando ? 'Subiendo...' : 'Subir Avance'}
+            <button type="submit" className="btn-save" disabled={enviando || subiendoFotos}>
+                {enviando || subiendoFotos ? 'Subiendo...' : 'Subir Avance'}
             </button>
         </form>
     );

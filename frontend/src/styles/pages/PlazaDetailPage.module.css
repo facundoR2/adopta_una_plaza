@@ -1,0 +1,9 @@
+/* La foto llena el bloque .detail-image, recortada sin deformarse, por encima de cualquier fondo que ponga su CSS */
+.foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Tarjeta de tarea pendiente (mismo aspecto que la de avances) */
+.tarea { display: flex; flex-direction: column; gap: .5rem; height: 100%; padding: 1rem 1.1rem; text-align: left;
+  background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: 16px; }
+.tareaTitulo { margin: 0; font-size: 1rem; }
+.tareaTexto { margin: 0; flex: 1; font-size: .9rem; color: var(--color-text-muted); }
+.tareaPie { margin: 0; display: flex; align-items: center; gap: .4rem; font-size: .85rem; font-weight: 600; color: var(--color-brand); }

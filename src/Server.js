@@ -4,7 +4,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const Plaza = require('./models/Plaza');
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.VITE_SOCKET_PORT || 3000;
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -28,8 +28,7 @@ io.on('connection', async (socket) => {
         try {
             await Plaza.findByIdAndUpdate(
                 plazaId,
-                { $inc: { votos: 1} },
-                { new: true}
+                { $inc: { votos: 1} }
             );
 
             const rankingActualizado = await Plaza.find().sort({ votos: -1});

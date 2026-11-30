@@ -16,8 +16,9 @@ const NoticiaSchema = new mongoose.Schema({
         trim: true,
     },
     imagen: {
-        type: String,
-        trim: true,
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Imagen',
+        required: false
     },
     autor: {
         type: mongoose.Schema.Types.ObjectId,

@@ -1,0 +1,27 @@
+/* Tarjeta con el degradado suave del sistema; colores y radios salen de global.css */
+.pagina { max-width: 640px; margin: 0 auto 2rem; padding: 2rem 1rem; text-align: center;
+  border-radius: var(--radius-card); background: linear-gradient(135deg, var(--color-brand-light), #f0f7ff); }
+.titulo { margin: 0 0 .5rem; font-size: clamp(1.5rem, 4vw, 2rem); color: var(--color-text-dark); }
+.subtitulo { margin: 0 auto 1.5rem; max-width: 46ch; color: var(--color-text-muted); }
+
+.formulario { display: grid; gap: 1rem; max-width: 400px; margin: 0 auto; }
+.campo { display: grid; gap: .35rem; }
+.campo label { font-weight: 600; font-size: .95rem; }
+.ayuda { font-weight: 400; color: var(--color-text-muted); }
+.campo input { width: 100%; min-height: 48px; padding: .6rem .9rem; border: 1px solid var(--color-border);
+  border-radius: 12px; background: #fff; color: var(--color-text-dark); }
+.campo input:focus-visible { outline: none; border-color: var(--color-brand); box-shadow: 0 0 0 3px var(--accent-border); }
+
+.conBoton { position: relative; }
+.conBoton input { padding-right: 3rem; }
+.ojo { position: absolute; right: .25rem; top: 50%; transform: translateY(-50%); display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%; color: var(--color-text-muted); }
+.ojo:hover { color: var(--color-text-dark); }
+
+.acepto { display: flex; gap: .6rem; align-items: flex-start; text-align: left; font-size: .9rem; }
+.acepto input { width: 20px; height: 20px; margin-top: .15rem; accent-color: var(--color-brand); flex: none; }
+.acepto a, .pie a { color: var(--color-brand); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+.error { margin: 0; padding: .6rem .8rem; border-left: 4px solid #b42318; border-radius: 8px; background: #fef3f2;
+  color: #7a271a; font-size: .9rem; text-align: left; }
+.pie { margin: 0; font-size: .95rem; color: var(--color-text-muted); }

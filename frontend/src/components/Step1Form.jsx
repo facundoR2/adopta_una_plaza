@@ -1,4 +1,3 @@
-// src/components/Step1Form.jsx
 import { useState } from 'react';
 import { validateStep1 } from '../utils/validators';
 import { checkEmailExists } from '../services/usuarioService'; // Asegúrate de tener este servicio configurado
@@ -56,11 +55,8 @@ export default function Step1Form({ data, updateFields, onNext }) {
             <form onSubmit={handleNextStep}>
                 <div style={{ marginBottom: '1rem' }}>
                     <label>Nombre:</label>
-                    <input
-                        type="text"
-                        name="nombre"
-                        value={data.nombre}
-                        onChange={handleChange}
+                    <input type="text" name="nombre" value={data.nombre}
+                           onChange={handleChange}
                         style={{ width: '100%', padding: '8px' }}
                     />
                     {errors.nombre && <span style={{ color: 'red', fontSize: '0.85rem' }}>{errors.nombre}</span>}
@@ -113,7 +109,7 @@ export default function Step1Form({ data, updateFields, onNext }) {
                     <label htmlFor="esGrupo">¿Te registras en representación de un grupo de vecinos?</label>
                 </div>
 
-                <button type="submit" disabled={loading} style={{ padding: '10px 20px', cursor: 'pointer' }}>
+                <button className='submitButton btn-primary' type="submit" disabled={loading} style={{ padding: '10px 20px', cursor: 'pointer' }}>
                     {loading ? 'Verificando...' : 'Siguiente: Elegir Plaza'}
                 </button>
             </form>

@@ -1,5 +1,18 @@
 const Plaza = require('../models/Plaza');
 
+const buscarPLazas = async (req, res) => {
+    try {
+        const Plazas = await Plaza.find();
+
+        res.status(200).json(Plazas);
+
+    } catch (error) {
+        console.error('Error al buscar las plazas:', error);
+        res.status(500).json({ error: 'Hubo un incoveniente al buscar las Plazas.'});
+    }
+}
+
+
 const buscarPlaza = async (req, res) => {
     try{
         const plaza = await Plaza.findOne({ uId: req.params.id});
@@ -12,4 +25,4 @@ const buscarPlaza = async (req, res) => {
     }
 }
 
-module.exports = {buscarPlaza};
+module.exports = {buscarPlaza, buscarPLazas};

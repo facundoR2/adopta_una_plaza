@@ -1,228 +1,179 @@
-import React, {useState} from 'react';
-import '../styles/components/ABMactividades.css';
+import React, { useRef, useState } from 'react'
+import { Pencil, Plus, Trash2, X } from 'lucide-react'
+import { createActividad, updateActividad, deleteActividad } from '../services/actividadService.js'
+import { formatearFecha } from '../utils/fechas.js'
+import styles from '../styles/components/ABMactividades.module.css'
 
+// El modelo Actividad define 'en_proceso' (antes este ABM mandaba 'en_progreso' y el back lo rechazaba)
 const ETIQUETAS_ESTADO = {
   pendiente: 'Pendiente',
-  en_progreso: 'En progreso',
+  en_proceso: 'En proceso',
   completada: 'Completada',
   cancelada: 'Cancelada',
-};
+}
+const CLASE_ESTADO = {
+  pendiente: styles.pendiente,
+  en_proceso: styles.enProceso,
+  completada: styles.completada,
+  cancelada: styles.cancelada,
+}
 
-export default function ABMactividades({ actividades = [],plazas = [], onActualizarLista }) {
-    const [ actividadEditar, setActividadEditar] = useState(null);
-    const [formData, setFormData] = useState({
-        nombre: '',
-        descripcion: '',
-        fechaProgramada: '',
-        plaza: '',
-        estado: 'pendiente'
-    });
+function idDePlaza(plaza) {
+  return String(plaza._id || plaza.id)
+}
 
+// Con una sola plaza, ya viene elegida
+function formularioVacio(plazas) {
+  return { nombre: '', descripcion: '', fechaProgramada: '', plaza: plazas.length === 1 ? idDePlaza(plazas[0]) : '', estado: 'pendiente' }
+}
 
-    //estado para gestionar modal checklist de tareas.
-    const [actividadChecklist, setActividadChecklist] = useState(null);
-    const [nuevaTarea, setNuevaTarea] = useState('');
+export default function ABMactividades({ actividades = [], plazas = [], onActualizarLista }) {
+  const [actividadEditar, setActividadEditar] = useState(null)
+  const [formData, setFormData] = useState(() => formularioVacio(plazas))
+  const [tareas, setTareas] = useState([]) // [{ _id?, descripcion, completada }]
+  const [nuevaTarea, setNuevaTarea] = useState('')
+  const [aviso, setAviso] = useState(null) // { tipo: 'ok' | 'error', texto }
+  const [guardando, setGuardando] = useState(false)
+  const formRef = useRef(null)
 
-    //manejador de cambios.
+  const handleChange = (e) => {
+    const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
+  }
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
-    };
+  // ---- tareas (se guardan junto con la actividad) ----
+  const agregarTarea = () => {
+    const descripcion = nuevaTarea.trim()
+    if (!descripcion) return
+    setTareas((prev) => [...prev, { descripcion, completada: false }])
+    setNuevaTarea('')
+  }
+  const alternarTarea = (indice) => setTareas((prev) => prev.map((t, i) => (i === indice ? { ...t, completada: !t.completada } : t)))
+  const quitarTarea = (indice) => setTareas((prev) => prev.filter((_, i) => i !== indice))
 
-    // Prepara el formulario para editar una actividad existente
+  const handleTeclaTarea = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault() // Enter agrega la tarea; no envía todo el formulario
+      agregarTarea()
+    }
+  }
+
+  // ---- editar / cancelar ----
+  const reiniciarFormulario = () => {
+    setActividadEditar(null)
+    setFormData(formularioVacio(plazas))
+    setTareas([])
+    setNuevaTarea('')
+  }
+
   const handleStartEdit = (actividad) => {
-    setActividadEditar(actividad._id);
+    setActividadEditar(actividad._id)
     setFormData({
       nombre: actividad.nombre || '',
       descripcion: actividad.descripcion || '',
-      fechaProgramada: actividad.fechaProgramada ? actividad.fechaProgramada.split('T')[0] : '',
-      plaza: actividad.plaza?._id || actividad.plaza || '',
-      estado: actividad.estado || 'pendiente'
-    });
-  };
+      fechaProgramada: String(actividad.fechaProgramada ?? '').slice(0, 10),
+      plaza: String(actividad.plaza?._id || actividad.plaza || ''),
+      estado: actividad.estado || 'pendiente',
+    })
+    setTareas((actividad.tareas ?? []).map((t) => ({ _id: t._id, descripcion: t.descripcion, completada: t.completada })))
+    setNuevaTarea('')
+    setAviso(null)
+    if (formRef.current) formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }) // el formulario queda arriba: se lo acerca
+  }
 
-  // Cancela la edición y limpia el formulario
-  const handleCancelEdit = () => {
-    setActividadEditar(null);
-    setFormData({ nombre: '', descripcion: '', fechaProgramada: '', plaza: '', estado: 'pendiente' });
-  };
-
-  // --- OPERACIÓN 1: CREAR (POST) / ACTUALIZAR (PUT) ---
+  // ---- crear / actualizar ----
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    e.preventDefault()
+    setAviso(null)
     if (!formData.plaza) {
-      alert('por favor, selecciona una plaza.');
-      return;
+      setAviso({ tipo: 'error', texto: 'Seleccioná una plaza.' })
+      return
     }
+    // si quedó texto escrito en "Nueva tarea" sin agregar, también se guarda
+    const pendiente = nuevaTarea.trim()
+    const tareasAGuardar = pendiente ? [...tareas, { descripcion: pendiente, completada: false }] : tareas
+
+    setGuardando(true)
     try {
-      const url = actividadEditar
-        ? `${import.meta.env.VITE_API_URL || '/api'}/actividades/${actividadEditar}`
-        : `${import.meta.env.VITE_API_URL || '/api'}/actividades/actividad`;
-
-      const method = actividadEditar ? 'PUT' : 'POST';
-
-      const response = await fetch(url, {
-        method: method,
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include', // Para enviar la cookie del usuario auth
-        body: JSON.stringify(formData)
-      });
-
-      if (!response.ok) {
-        // noinspection ExceptionCaughtLocallyJS
-        throw new Error('Error al guardar la actividad');
+      if (actividadEditar) {
+        await updateActividad(actividadEditar, { ...formData, tareas: tareasAGuardar })
+      } else {
+        const datosNuevos = { ...formData }
+        delete datosNuevos.estado // una actividad nueva siempre arranca pendiente
+        await createActividad({ ...datosNuevos, tareas: tareasAGuardar })
       }
-
-      alert(actividadEditar ? '¡Actividad actualizada con éxito!' : '¡Actividad creada con éxito!');
-      handleCancelEdit();
-      if (onActualizarLista) onActualizarLista(); // Refresca el estado en el Dashboard principal
+      setAviso({ tipo: 'ok', texto: actividadEditar ? 'Actividad actualizada.' : 'Actividad creada.' })
+      reiniciarFormulario()
+      if (onActualizarLista) onActualizarLista()
     } catch (error) {
-      console.error(error);
-      alert(error.message);
+      setAviso({ tipo: 'error', texto: error.message })
+    } finally {
+      setGuardando(false)
     }
-  };
+  }
 
-  // --- OPERACIÓN 2: ELIMINAR (DELETE) // FALTA TERMINAR ENDPOINT ---
-  const handleDelete = async (id) => {
-    if (!window.confirm('¿Estás seguro de que deseas eliminar o cancelar esta actividad?')) return;
-
+  // ---- eliminar (el back todavía no tiene la ruta DELETE) ----
+  const handleDelete = async (actividad) => {
+    if (!window.confirm(`¿Eliminar "${actividad.nombre}"?`)) return
+    setAviso(null)
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/actividades/${id}`, {
-        method: 'DELETE',
-        credentials: 'include'
-      });
-
-      if (!response.ok) {
-        throw new Error('Error al eliminar la actividad');
-      }
-
-      alert('Actividad eliminada correctamente');
-      if (onActualizarLista) onActualizarLista();
+      await deleteActividad(actividad._id)
+      setAviso({ tipo: 'ok', texto: 'Actividad eliminada.' })
+      if (onActualizarLista) onActualizarLista()
     } catch (error) {
-      console.error(error);
-      alert(error.message);
+      setAviso({ tipo: 'error', texto: error.message })
     }
-  };
-
-  // --- OPERACIÓN 3: PATCH PARA CHECKLIST DE TAREAS ---
-  const handleToggleTarea = async (tareaId, completadaActual) => {
-    if (!actividadChecklist) return;
-
-    // Actualización local para la UI inmediata
-    const tareasActualizadas = actividadChecklist.tareas.map((t) =>
-      t._id === tareaId ? { ...t, completada: !completadaActual } : t
-    );
-
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL || '/api'}/actividades/${actividadChecklist._id}/tareas`,
-        {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ tareas: tareasActualizadas })
-        }
-      );
-
-      if (!response.ok) throw new Error('Error al actualizar checklist');
-      
-      const data = await response.json();
-      setActividadChecklist(data); // Actualiza el modal
-      if (onActualizarLista) onActualizarLista();
-    } catch (error) {
-      console.error(error);
-      alert(error.message);
-    }
-  };
-
-  //---OPERACION 4: AGREGAR UNA TAREA NUEVA AL LA ACTIVIDAD ---
-
-  const handleAgregarTarea = async (e) => {
-    e.preventDefault();
-    const descripcion = nuevaTarea.trim();
-    if (!descripcion || !actividadChecklist) return;
-
-    const tareasActualizadas = [
-      ...(actividadChecklist.tareas || []),
-      { descripcion, completada: false }
-    ];
-
-    try {
-      const response = await fetch(
-        `${import.meta.VITE_API_URL || '/api'}/actividades/${actividadChecklist._id}/tareas`,
-        {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ tareas: tareasActualizadas})
-        }
-      );
-
-      if (!response.ok) throw new Error('Error al agregar la tarea');
-
-      const data = await response.json();
-      setActividadChecklist(data);
-      setNuevaTarea('');
-      if (onActualizarLista) onActualizarLista();
-
-    } catch (error) {
-      console.error(error);
-      alert(error.message);
-    }
-  };
-
+  }
 
   return (
-    <div className="abm-container">
-      <div className="abm-header">
-        <h2>📌 Gestión de Actividades (ABM)</h2>
-        <p>Crea, modifica o elimina las jornadas comunitarias para tus plazas asignadas.</p>
+    <div className={styles.abm}>
+      <div className={styles.encabezado}>
+        <h2>Gestión de actividades</h2>
+        <p>Creá, modificá o eliminá las jornadas comunitarias de tus plazas.</p>
       </div>
 
-      {/* --- SECCIÓN FORMULARIO --- */}
-      <div className="abm-card-form">
-        <h3>{actividadEditar ? '✏️ Editar Actividad' : '➕ Nueva Actividad'}</h3>
-        <form onSubmit={handleSubmit} className="abm-form">
-          <div className="form-group">
-            <label>Nombre de la Actividad</label>
-            <input
-              type="text"
-              name="nombre"
-              value={formData.nombre}
-              onChange={handleChange}
-              placeholder="Ej: Jornada de Poda y Limpieza"
-              required
-            />
+      {aviso && (
+        <p className={`${styles.aviso} ${aviso.tipo === 'error' ? styles.avisoError : styles.avisoOk}`}
+          role={aviso.tipo === 'error' ? 'alert' : 'status'}>
+          {aviso.texto}
+        </p>
+      )}
+
+      {/* ---------- FORMULARIO ---------- */}
+      <section className={styles.tarjeta} ref={formRef}>
+        <h3>{actividadEditar ? 'Editar actividad' : 'Nueva actividad'}</h3>
+        <form onSubmit={handleSubmit} className={styles.formulario}>
+          <div className={`${styles.campo} ${styles.completo}`}>
+            <label htmlFor="abm-nombre">Nombre de la actividad</label>
+            <input id="abm-nombre" type="text" name="nombre" value={formData.nombre} onChange={handleChange}
+              placeholder="Ej: Jornada de poda y limpieza" required />
           </div>
 
-          <div className="form-group">
-            <label>Descripción</label>
-            <textarea
-              name="descripcion"
-              value={formData.descripcion}
-              onChange={handleChange}
-              placeholder="Detalles sobre las herramientas necesarias o lugar de encuentro..."
-              rows="3"
-            />
+          <div className={`${styles.campo} ${styles.completo}`}>
+            <label htmlFor="abm-descripcion">Descripción</label>
+            <textarea id="abm-descripcion" name="descripcion" value={formData.descripcion} onChange={handleChange} rows="3"
+              placeholder="Herramientas necesarias, lugar de encuentro..." />
           </div>
 
-          
-          <div className="form-group">
-            <label>Fecha Programada</label>
-            <input
-              type="date"
-              name="fechaProgramada"
-              value={formData.fechaProgramada}
-              onChange={handleChange}
-              required
-            />
+          <div className={styles.campo}>
+            <label htmlFor="abm-fecha">Fecha programada</label>
+            <input id="abm-fecha" type="date" name="fechaProgramada" value={formData.fechaProgramada} onChange={handleChange} required />
+          </div>
+
+          <div className={styles.campo}>
+            <label htmlFor="abm-plaza">Plaza</label>
+            <select id="abm-plaza" name="plaza" value={formData.plaza} onChange={handleChange} required>
+              <option value="">Seleccioná una plaza</option>
+              {plazas.map((p) => (
+                <option key={idDePlaza(p)} value={idDePlaza(p)}>{p.nombre}</option>
+              ))}
+            </select>
           </div>
 
           {actividadEditar && (
-            <div className="form-group">
-              <label>Estado</label>
-              <select name="estado" value={formData.estado} onChange={handleChange}>
+            <div className={styles.campo}>
+              <label htmlFor="abm-estado">Estado</label>
+              <select id="abm-estado" name="estado" value={formData.estado} onChange={handleChange}>
                 {Object.entries(ETIQUETAS_ESTADO).map(([valor, etiqueta]) => (
                   <option key={valor} value={valor}>{etiqueta}</option>
                 ))}
@@ -230,140 +181,104 @@ export default function ABMactividades({ actividades = [],plazas = [], onActuali
             </div>
           )}
 
-          <div className="form-row">
-            <div className="form-group">
-              <label>Plaza asignada</label>
-              <select 
-                name="plaza"
-                value={formData.plaza}
-                onChange={handleChange}
-                required
-              >
-                <option value="">--Selecciona una plaza --</option>
-                {plazas.map((p) => (
-                  <option key={p._id || p.id} value={p._id || p.id}>
-                    {p.nombre}
-                  </option> 
-                ))}
-              </select>
-              {plazas.length === 0 && (
-                <p className='form-hint'>No tenes plazas adoptadas?</p>
-              )}
-            </div>
-          </div>
+          {/* ---------- TAREAS: una sección más del formulario (antes era un modal aparte) ---------- */}
+          <fieldset className={`${styles.tareas} ${styles.completo}`}>
+            <legend>Tareas de la actividad</legend>
+            <p className={styles.ayuda}>Es opcional: podés agregarlas ahora o más adelante.</p>
 
-          <div className="form-actions">
-            <button type="submit" className="btn-save">
-              {actividadEditar ? 'Guardar Cambios' : 'Crear Actividad'}
+            {tareas.length === 0 ? (
+              <p className={styles.vacio}>Todavía no hay tareas.</p>
+            ) : (
+              <ul className={styles.listaTareas}>
+                {tareas.map((tarea, i) => (
+                  <li key={tarea._id ?? `nueva-${i}`} className={styles.itemTarea}>
+                    <label className={styles.checkTarea}>
+                      <input type="checkbox" checked={tarea.completada} onChange={() => alternarTarea(i)} />
+                      <span className={tarea.completada ? styles.tachado : ''}>{tarea.descripcion}</span>
+                    </label>
+                    <button type="button" className={styles.quitar} onClick={() => quitarTarea(i)}
+                      aria-label={`Quitar la tarea: ${tarea.descripcion}`}>
+                      <Trash2 size={18} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className={styles.agregar}>
+              <label htmlFor="abm-nueva-tarea">Nueva tarea</label>
+              <div className={styles.agregarFila}>
+                <input id="abm-nueva-tarea" type="text" value={nuevaTarea} onChange={(e) => setNuevaTarea(e.target.value)}
+                  onKeyDown={handleTeclaTarea} placeholder="Ej: Podar el sector norte" />
+                <button type="button" className="btn-secondary" onClick={agregarTarea} disabled={!nuevaTarea.trim()}>
+                  <Plus size={18} aria-hidden="true" /> Agregar
+                </button>
+              </div>
+            </div>
+          </fieldset>
+
+          <div className={`${styles.botones} ${styles.completo}`}>
+            <button type="submit" className="btn-primary" disabled={guardando}>
+              {guardando ? 'Guardando…' : actividadEditar ? 'Guardar cambios' : 'Crear actividad'}
             </button>
             {actividadEditar && (
-              <button type="button" className="btn-cancel" onClick={handleCancelEdit}>
-                Cancelar Edición
+              <button type="button" className="btn-secondary" onClick={reiniciarFormulario}>
+                <X size={18} aria-hidden="true" /> Cancelar edición
               </button>
             )}
           </div>
         </form>
-      </div>
+      </section>
 
-      {/* --- SECCIÓN TABLA DE ACTIVIDADES (LISTADO) --- */}
-      <div className="abm-card-table">
-        <h3>📋 Listado de Actividades Registradas</h3>
+      {/* ---------- LISTADO: tabla en pantallas anchas, tarjetas en celular y tablet ---------- */}
+      <section className={styles.tarjeta}>
+        <h3>Actividades registradas</h3>
         {actividades.length === 0 ? (
-          <p className="no-data">No hay actividades registradas aún.</p>
+          <p className={styles.vacio}>No hay actividades registradas todavía.</p>
         ) : (
-          <table className="abm-table">
+          <table className={styles.tabla}>
             <thead>
               <tr>
                 <th>Nombre</th>
                 <th>Plaza</th>
                 <th>Fecha</th>
                 <th>Estado</th>
+                <th>Tareas</th>
                 <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {actividades.map((act) => (
-                <tr key={act._id || act.id}>
-                  <td><strong>{act.nombre}</strong></td>
-                  <td>{act.plaza?.nombre || 'Plaza asignada'}</td>
-                  <td>{act.fechaProgramada ? act.fechaProgramada.split('T')[0] : 'Sin fecha'}</td>
-                  <td>
-                    <span className={`badge-status status-${act.estado || 'pendiente'}`}>
-                      {ETIQUETAS_ESTADO[act.estado] || 'Pendiente'}
-                    </span>
-                  </td>
-                  <td className="actions-cell">
-                    <button
-                      className="btn-action edit"
-                      title="Editar datos de la jornada"
-                      onClick={() => handleStartEdit(act)}
-                    >
-                      ✏️ Editar
-                    </button>
-                    <button
-                      className="btn-action checklist"
-                      title="Gestionar checklist de tareas"
-                      onClick={() => setActividadChecklist(act)}
-                    >
-                      ☑️ Checklist
-                    </button>
-                    <button
-                      className="btn-action delete"
-                      title="Eliminar actividad"
-                      onClick={() => handleDelete(act._id)}
-                    >
-                      🗑️ Eliminar
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {actividades.map((act) => {
+                const lista = act.tareas ?? []
+                const hechas = lista.filter((t) => t.completada).length
+                return (
+                  <tr key={act._id || act.id}>
+                    <td data-label="Nombre"><strong>{act.nombre}</strong></td>
+                    <td data-label="Plaza">{act.plaza?.nombre || 'Plaza asignada'}</td>
+                    <td data-label="Fecha">{act.fechaProgramada ? formatearFecha(act.fechaProgramada) : 'Sin fecha'}</td>
+                    <td data-label="Estado">
+                      <span className={`${styles.estado} ${CLASE_ESTADO[act.estado] ?? styles.pendiente}`}>
+                        {ETIQUETAS_ESTADO[act.estado] || 'Pendiente'}
+                      </span>
+                    </td>
+                    <td data-label="Tareas">{lista.length === 0 ? 'Sin tareas' : `${hechas} de ${lista.length}`}</td>
+                    <td data-label="Acciones">
+                      <div className={styles.acciones}>
+                        <button type="button" className={styles.accion} onClick={() => handleStartEdit(act)}>
+                          <Pencil size={16} aria-hidden="true" /> Editar
+                        </button>
+                        <button type="button" className={`${styles.accion} ${styles.eliminar}`} onClick={() => handleDelete(act)}>
+                          <Trash2 size={16} aria-hidden="true" /> Eliminar
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         )}
-      </div>
-
-      {/* --- MODAL PARA CHECKLIST INTERACTIVO (PATCH /:id/tareas) --- */}
-      {actividadChecklist && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <h3>☑️ Checklist de Tareas: {actividadChecklist.nombre}</h3>
-            <ul className="checklist-items">
-              {actividadChecklist.tareas && actividadChecklist.tareas.length > 0 ? (
-                actividadChecklist.tareas.map((t) => (
-                  <li key={t._id || t.descripcion} className={t.completada ? 'completed' : ''}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={t.completada || false}
-                        onChange={() => handleToggleTarea(t._id, t.completada)}
-                      />
-                      {t.descripcion}
-                    </label>
-                  </li>
-                ))
-              ) : (
-                <p>No hay tareas agregadas a esta actividad.</p>
-              )}
-            </ul>
-            <form onSubmit={handleAgregarTarea} className='form-agregar-tarea'>
-              <input
-                type='text'
-                value={nuevaTarea}
-                onChange={(e) => setNuevaTarea(e.target.value)}
-                placeholder='EJ: Podar sector norte'
-              />
-              <button type='submit' className='btn-save' disabled={!nuevaTarea.trim()}>
-                Agregar Tarea
-              </button>
-            </form>
-            <div className="modal-actions">
-              <button className="btn-cancel" onClick={() => setActividadChecklist(null)}>
-                Cerrar Modal
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </section>
     </div>
-  );
+  )
 }

@@ -1,15 +1,52 @@
 import React, { useEffect, useState } from 'react'
-import NavBar from '../components/NavBar.jsx';
-import Footer from '../components/Footer.jsx';
+import { useNavigate } from 'react-router-dom'
+import { Plus } from 'lucide-react'
+import Icon from '../components/Icon';
+import TarjetaPlaza from '../components/TarjetaPlaza.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { formatearFecha, hoyISO } from '../utils/fechas.js';
 import CalendarioActividades from '../components/CalendarioActividades.jsx';
 import AvanceFormulario from '../components/AvanceFormulario.jsx';
-import { getMisActividades } from '../services/actividadService.js';
+import { getMisActividades, getMisPlazas } from '../services/actividadService.js';
 import { getAvancesPorActividad } from '../services/avanceService.js';
-import '../styles/pages/DashboardVecino.css';
+import '../styles/pages/Dashboard.css';
+import styles from '../styles/pages/DashBoardVecino.module.css';
  
-export default function DashBoardVecino({ user, onGoToHome, onGoToPlazas, onGoToLogin, onLogout }) {
+const ETIQUETAS_ESTADO = {
+  pendiente: 'Pendiente',
+  en_proceso: 'En proceso',
+  completada: 'Completada',
+  cancelada: 'Cancelada',
+};
+
+
+const USAR_EJEMPLOS = true;
+const JORNADAS_ANTERIORES_EJEMPLO = [
+  { id: 'ej-1', jornada: 'Jornada 2025 · Primavera', plaza: { nombre: 'Plaza Don Bosco', barrio: 'Centro' }, avances: 9, horas: 24 },
+  { id: 'ej-2', jornada: 'Jornada 2025 · Otoño', plaza: { nombre: 'Plaza Almirante Brown', barrio: 'Centro' }, avances: 6, horas: 16 },
+  { id: 'ej-3', jornada: 'Jornada 2024', plaza: { nombre: 'Plaza Mafalda', barrio: 'Chacra II' }, avances: 4, horas: 10 },
+];
+
+// La actividad puede traer la plaza como objeto poblado o como id
+function idDePlaza(actividad) {
+  return String(actividad.plaza?._id ?? actividad.plaza ?? '');
+}
+
+// Cuántas actividades tiene una plaza y cuál es la próxima que todavía no se hizo
+function resumenDePlaza(plazaId, actividades, hoy) {
+  const propias = actividades.filter((a) => idDePlaza(a) === String(plazaId) && a.estado !== 'cancelada');
+  const proxima = propias
+    .filter((a) => a.estado !== 'completada' && String(a.fechaProgramada).slice(0, 10) >= hoy)
+    .sort((a, b) => String(a.fechaProgramada).localeCompare(String(b.fechaProgramada)))[0];
+  return { total: propias.length, proxima };
+}
+
+export default function DashBoardVecino() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const hoy = hoyISO();
   const [actividades, setActividades] = useState([]);
-  const [plaza, setPlaza] = useState(null); // el vecino/grupo tiene una sola plaza adoptada
+  const [plazas, setPlazas] = useState([]); // un usuario puede participar en varias plazas
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
  
@@ -25,8 +62,8 @@ export default function DashBoardVecino({ user, onGoToHome, onGoToPlazas, onGoTo
         getMisActividades(),
         getMisPlazas()
       ]);
-      setActividades(misActividades);
-      setPlaza(misPlazas[0] || null);
+      setActividades(misActividades || []);
+      setPlazas(misPlazas || []);
     } catch (err) {
       console.error('Error cargando el dashboard de vecino:', err);
       setError('No se pudieron cargar tus datos. Intentá de nuevo en unos segundos.');
@@ -65,30 +102,16 @@ export default function DashBoardVecino({ user, onGoToHome, onGoToPlazas, onGoTo
  
   return (
     <div className="vecino-dashboard">
-      <NavBar
-        active="vecino"
-        onGoToHome={onGoToHome}
-        onGoToPlazas={onGoToPlazas}
-        onGoToLogin={onGoToLogin}
-        onLogout={onLogout}
-        user={user}
-      />
  
-      <main className="dashboard-container">
+      <div className="dashboard-container">
         <section className="dashboard-hero">
           <div className="hero-copy">
-            <p className="eyebrow">Dashboard vecino</p>
-            <h1>Bienvenido, {user?.nombre || 'Vecino'}</h1>
-            {plaza ? (
-              <p className="hero-text">
-                Tu plaza adoptada es <strong>{plaza.nombre}</strong> ({plaza.barrio}).
-              </p>
-            ) : (
-              <p className="hero-text">Todavía no adoptaste ninguna plaza.</p>
-            )}
+            <p className="eyebrow">Hola, {user?.nombre || 'vecino'}</p>
+            <h1>Mis plazas</h1>
+            <p className="hero-text">Acá ves las plazas donde participás, sus próximas jornadas y tus avances.</p>
           </div>
         </section>
- 
+
         {error && (
           <section className="dashboard-panel error-panel">
             <p className="texto-error">{error}</p>
@@ -98,11 +121,50 @@ export default function DashBoardVecino({ user, onGoToHome, onGoToPlazas, onGoTo
         {loading ? (
           <p className="texto-cargando">Cargando...</p>
         ) : (
+          <>
+          <section className="dashboard-panel" aria-labelledby="titulo-mis-plazas">
+            <div className="panel-header">
+              <div>
+                <p className="eyebrow">Donde participás</p>
+                <h2 id="titulo-mis-plazas">Plazas que cuidás</h2>
+              </div>
+            </div>
+
+            {plazas.length === 0 && !error && (
+              <p className="no-data">Todavía no participás en ninguna plaza. Elegí una y sumate como voluntario.</p>
+            )}
+            <div className={styles.grilla}>
+              {plazas.map((plaza) => {
+                const { total, proxima } = resumenDePlaza(plaza._id, actividades, hoy);
+                return (
+                  <TarjetaPlaza key={plaza._id} plaza={plaza}>
+                    <p className={styles.dato}>
+                      {proxima ? `Próxima jornada: ${formatearFecha(proxima.fechaProgramada)}` : 'Sin jornadas programadas'}
+                    </p>
+                    <p className={styles.dato}>{total} {total === 1 ? 'actividad' : 'actividades'}</p>
+                    {plaza.uId != null && (
+                      <button className="btn-secondary" type="button" onClick={() => navigate(`/plazas/${plaza.uId}`)}>
+                        Ver plaza
+                      </button>
+                    )}
+                  </TarjetaPlaza>
+                );
+              })}
+              <div className={styles.sumarme}>
+                <span className={styles.mas}><Plus aria-hidden="true" /></span>
+                <p>{plazas.length === 0 ? '¿Querés cuidar una plaza?' : '¿Querés cuidar otra plaza?'}</p>
+                <button className="btn-primary" type="button" onClick={() => navigate('/adoptar-plaza')}>
+                  {plazas.length === 0 ? 'Participá como voluntario' : 'Sumarme a otra plaza'}
+                </button>
+              </div>
+            </div>
+          </section>
+
           <section className="dashboard-panel activity-panel">
             <div className="panel-header">
               <div>
                 <p className="eyebrow">Jornadas de trabajo</p>
-                <h2>Actividades de tu plaza</h2>
+                <h2>Actividades de mis plazas</h2>
               </div>
             </div>
  
@@ -116,31 +178,52 @@ export default function DashBoardVecino({ user, onGoToHome, onGoToPlazas, onGoTo
  
             <div className="lista-actividades-vecino" style={{ marginTop: '1.5rem' }}>
               {actividades.length === 0 ? (
-                <p className="no-data">Todavía no hay actividades programadas para tu plaza.</p>
+                <p className="no-data">Todavía no hay actividades programadas en tus plazas.</p>
               ) : (
-                actividades.map((act) => (
+                [...actividades].sort((a, b) => String(a.fechaProgramada).localeCompare(String(b.fechaProgramada))).map((act) => (
                   <div key={act._id} className="actividad-item-card">
                     <div className="card-header-info">
                       <h4>{act.nombre}</h4>
-                      <span className={`badge-estado ${act.estado}`}>{act.estado}</span>
+                      <span className={`badge-estado ${act.estado}`}>{ETIQUETAS_ESTADO[act.estado] ?? act.estado}</span>
                     </div>
-                    <p className="plaza-nombre">{act.fechaProgramada}</p>
+                    <p className="plaza-nombre">{act.plaza?.nombre ? `${act.plaza.nombre} · ` : ''}{formatearFecha(act.fechaProgramada)}</p>
                     <button className="btn-secondary" type="button" onClick={() => abrirActividad(act)}>
-                      📤 Ver y subir avances
+                      <Icon name="camera" /> Ver y subir avances
                     </button>
                   </div>
                 ))
               )}
             </div>
           </section>
+
+          {USAR_EJEMPLOS && (
+            <section className="dashboard-panel" aria-labelledby="titulo-historial">
+              <div className="panel-header">
+                <div>
+                  <p className="eyebrow">Tu recorrido</p>
+                  <h2 id="titulo-historial">Mis jornadas anteriores</h2>
+                </div>
+              </div>
+              <div className={styles.grilla}>
+                {JORNADAS_ANTERIORES_EJEMPLO.map((j) => (
+                  <TarjetaPlaza key={j.id} plaza={j.plaza} insignia="Ejemplo">
+                    <p className={styles.dato}>{j.jornada}</p>
+                    <p className={styles.dato}>{j.avances} avances · {j.horas} h</p>
+                    <span className={styles.finalizada}>Finalizada</span>
+                  </TarjetaPlaza>
+                ))}
+              </div>
+            </section>
+          )}
+          </>
         )}
-      </main>
+      </div>
  
       {/* --- MODAL: avances de la actividad seleccionada --- */}
       {actividadSeleccionada && (
         <div className="modal-overlay">
-          <div className="modal-content">
-            <h3>📤 Avances: {actividadSeleccionada.nombre}</h3>
+          <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-avances-titulo">
+            <h3 id="modal-avances-titulo"><Icon name="camera" /> Avances: {actividadSeleccionada.nombre}</h3>
  
             <AvanceFormulario
               actividadId={actividadSeleccionada._id}
@@ -159,7 +242,7 @@ export default function DashBoardVecino({ user, onGoToHome, onGoToPlazas, onGoTo
                     <p className="avance-autor">
                       <strong>{avance.usuario?.nombre || 'Usuario'}</strong>
                       {' — '}
-                      {avance.createdAt ? new Date(avance.createdAt).toLocaleDateString() : ''}
+                      {avance.createdAt ? new Date(avance.createdAt).toLocaleDateString('es-AR') : ''}
                     </p>
                     {avance.texto && <p>{avance.texto}</p>}
                     {avance.fotos?.length > 0 && (
@@ -183,7 +266,6 @@ export default function DashBoardVecino({ user, onGoToHome, onGoToPlazas, onGoTo
         </div>
       )}
  
-      <Footer onGoToPlazas={onGoToPlazas} />
     </div>
   )
 }

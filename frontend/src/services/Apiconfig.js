@@ -1,8 +1,13 @@
-export function getApiBaseUrl() {
-    //consigo el host y el puerto de la url del navegador y lo uso para armar la url de la api.
-    //para que funcione tanto en un cell como en mi pc. 
+export function getServerOrigin() {
+  //origen del back sin ningun path para usar n el socket.
   const host = window.location.hostname;
   const port = import.meta.env.VITE_API_PORT || 3000;
-  return `http://${host}:${port}/api`;
+  return `http://${host}:${port}`;
+}
+
+
+export function getApiBaseUrl() {
+    //origen del back con el path /api para usar en las llamadas fetch.
+  return `${getServerOrigin()}/api`;
 }
  

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
-import './styles/global.css'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import './login.css'
 import './App.css'
 
@@ -8,158 +7,85 @@ import './App.css'
 import { fetchPlazas } from './services/plazaService.js'
 //----auth------//
 import { useAuth } from './context/AuthContext.jsx'
-//-------plazas------//
-import PlazasPage from './pages/PlazasPage.jsx'
-import PlazaDetailPage from './pages/PlazaDetailPage.jsx'
-//------coord------//
-import CoordinatorDashboard from './pages/CoordinatorDashboard.jsx'
-import CoordActividades from './pages/CoordActividades.jsx'
-import DashBoardVecino  from './pages/DashBoardVecino.jsx'
+//-------estructura--------//
+import Layout from './components/Layout.jsx'
+import ProtectedRoute from './components/ProtectedRoute.jsx'
+//-------paginas------//
+import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
-import HomePage from './pages/HomePage.jsx'
-import { logoutUser } from './services/usuarioService.js'
+import PlazasPage from './pages/PlazasPage.jsx'
+import PlazaDetailPage from './pages/PlazaDetailPage.jsx'
+import RequiereRegistroPage from './pages/RequiereRegistroPage.jsx'
+import BasesPage from './pages/BasesPage.jsx'
+import AdoptarPlazaPage from './pages/AdoptarPlazaPage.jsx'
+import CoordinatorDashboard from './pages/CoordinatorDashboard.jsx'
+import DashBoardVecino  from './pages/DashBoardVecino.jsx'
 import AdminDashboard from "./pages/AdminDashboard.jsx";
 
+
 function App() {
-  const { user, login, logout } = useAuth();
+  const { user } = useAuth();
   const [plazas, setPlazas] = useState([])
-  const [selectedPlaza, setSelectedPlaza] = useState(null)
-  const [registerData, setRegisterData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-
-  const navigate = useNavigate()
+  const [intento, setIntento] = useState(0)
 
   useEffect(() => {
-    const controller = new AbortController()
+    let cancelado = false //si desmonto el fetchplazas se ignora la respuesta.
+  
 
     async function loadPlazas() {
       setLoading(true)
       setError(null)
       try {
         const data = await fetchPlazas()
-        setPlazas(data)
+        if (!cancelado) setPlazas(data)
       } catch (fetchError) {
-        if (fetchError.name !== 'AbortError') {
-          setError('Error cargando plazas. Revisa tu conexión o la API.')
+        if (!cancelado) {
+          setError('Erro cargando plazas. Revisa la conexión')
           console.error(fetchError)
         }
       } finally {
-        setLoading(false)
+        if (!cancelado) setLoading(false)
       }
     }
-
+    
     loadPlazas()
-    return () => controller.abort()
-  }, [])
-
-  const handleSelectPlaza = (plaza) => {
-    navigate(`/plazas/${plaza.uId ?? plaza._id}`)
-  }
-
-  const handleBackToPlazas = () => {
-    navigate('/plazas')
-  };
-
-  const handleBackHome = () => {
-    navigate('/')
-  };
-
-  const handleGoToDashboard = () => {
-      if (user?.rol === 'coordinador') {
-          navigate('/dashboard-coordinador');
-      } else if (user?.rol === 'administrator') {
-          navigate('/dashboard-admin');
-      } else {
-          navigate('/dashboard-vecino');
-      }
-  };
-
-  const handleGoToRegister = () => {
-    navigate('/registro')
-  }
-
-  const handleGoToLogin = () => {
-    navigate('/login')
-  }
-
-  const handleRegisterNext = (data) => {
-    setRegisterData(data)
-    navigate('/plazas')
-  }
-
+    return () => { cancelado = true }
+  }, [intento])
+  
   return (
     <Routes>
-      { /* Define your routes here */ }
-      <Route path="/" element={<HomePage 
-          onGoToPlazas={handleBackToPlazas}
-          onGoToRegister={handleGoToRegister}
-          onGoToLogin={handleGoToLogin}
-          onGoToDashboard={handleGoToDashboard}
-          onLogout={logout}
-          user={user}
-        /> } />
+      <Route path="/login" element={<LoginPage />} />
 
-      <Route path="/login" element={<LoginPage
-          onBackToHome={handleBackHome}
-          onGoToRegister={handleGoToRegister}
-          onLogin={login}
-          /> } />
-      <Route path="/registro" element={<RegisterPage
-            onBackToHome={handleBackHome}
-            onRegisterSuccess={(finalData) => {
-              console.log("Registro completo:", finalData);
-              navigate('/login');
-            }}
-            plazas={plazas}
-            loading={loading}
-          /> } />
-      <Route path="/dashboard-vecino" element={<DashBoardVecino
-            user={user}
-            onGoToHome={handleBackHome}
-            onGoToPlazas={handleBackToPlazas}
-            onGoToLogin={handleGoToLogin}
-            onGoToDashboard={handleGoToDashboard}
-            onLogout={logout}
-          /> } />
-      <Route path='/dashboard-coordinador' element={<CoordinatorDashboard
-            onLogout={logout}
-            onGoToDashboard={handleGoToDashboard}
-            user={user}
-          /> } />
-      <Route path='/dashboard-admin' element={<AdminDashboard
-          onLogout={logout}
-          onGoToDashboard={handleGoToDashboard}
-          user={user}
-          /> } />
+      <Route element={<Layout />}>
+        <Route path="/" element={<HomePage  />} />
+        <Route path="/registro" element={<RegisterPage />} />
+        <Route path="/plazas" element={<PlazasPage plazas={plazas} loading={loading} error={error} onRetry={() => setIntento((n) => n + 1)}  />} />
+        <Route path="/plazas/:id" element={<PlazaDetailPage plazas={plazas}  />} />
+        <Route path='/votar/requiere-registro' element={<RequiereRegistroPage />} />
+        <Route path="/bases" element={<BasesPage />} />
 
-      <Route path="/plazas" element={<PlazasPage
-        plazas={plazas}
-        loading={loading}
-        error={error}
-        onSelectPlaza={handleSelectPlaza}
-        onBack={handleBackHome}
-        onGoToHome={handleBackHome}
-        onGoToLogin={handleGoToLogin}
-        onGoToDashboard={handleGoToDashboard}
-        user={user} />} />
+        <Route element={<ProtectedRoute roles={['vecino']} />}>
+          <Route path="/mis-plazas" element={<DashBoardVecino user={user}  />} />
+        </Route>
 
-      <Route path="/plazas/:id" element={
-        <PlazaDetailPage
-          plazas={plazas}
-          onBack={handleBackToPlazas}
-          onGoToHome={handleBackHome}
-          onGoToLogin={handleGoToLogin}
-          onGoToDashboard={handleGoToDashboard}
-          user={user}
-        />
-      } />
-        
+        <Route element={<ProtectedRoute roles={['vecino', 'coordinador']} />}>
+          <Route path="/adoptar-plaza" element={<AdoptarPlazaPage />} />
+        </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
 
-    </Routes>
+        <Route element={<ProtectedRoute roles={['coordinador']} />}>
+          <Route path="/dashboard-coordinador" element={<CoordinatorDashboard element={<CoordinatorDashboard user={user} />} />} />
+        </Route>
+        <Route element={<ProtectedRoute roles={['administrador']} />}>
+          <Route path="/dashboard-admin" element={<AdminDashboard user={user}  />} />
+        </Route>
+    </Route>
+
+  <Route path="*" element={<Navigate to="/" replace />} />
+</Routes>
   )
 }
 

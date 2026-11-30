@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { getApiBaseUrl } from '../services/Apiconfig';
+import { Save, CheckSquare, Pencil, Trash  } from 'lucide-react';
 
 export default function ABMtareas({ actividades = [], onActualizarLista }) {
   // Estado para saber qué tarea estamos editando
@@ -16,12 +18,10 @@ export default function ABMtareas({ actividades = [], onActualizarLista }) {
     }))
   );
 
-  // El backend no tiene un endpoint propio por tarea: las tareas viven
-  // adentro de cada Actividad, y se actualizan mandando el array completo
-  // (mismo patrón que ya usa ABMactividades en su modal de checklist).
+  
   const actualizarTareasDeActividad = async (actividadId, tareasActualizadas) => {
     const response = await fetch(
-      `${import.meta.env.VITE_API_URL || '/api'}/actividades/${actividadId}/tareas`,
+      `${getApiBaseUrl()}/actividades/${actividadId}/tareas`,
       {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -107,6 +107,7 @@ export default function ABMtareas({ actividades = [], onActualizarLista }) {
       {todasLasTareas.length === 0 ? (
         <p>No hay tareas registradas en ninguna actividad activa.</p>
       ) : (
+        <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
           <thead>
             <tr style={{ borderBottom: '2px solid #ccc' }}>
@@ -152,7 +153,7 @@ export default function ABMtareas({ actividades = [], onActualizarLista }) {
                           disabled={guardando}
                           style={{ marginRight: '0.5rem' }}
                         >
-                          💾 {guardando ? 'Guardando...' : 'Guardar'}
+                          <Save /> {guardando ? 'Guardando...' : 'Guardar'}
                         </button>
                         <button onClick={handleCancelEdit}>✖️ Cancelar</button>
                       </>
@@ -162,16 +163,16 @@ export default function ABMtareas({ actividades = [], onActualizarLista }) {
                           onClick={() => handleCompletarToggle(tarea._id, tarea.actividadId, tarea.completada)}
                           style={{ marginRight: '0.5rem' }}
                         >
-                          ☑️ Estado
+                          <CheckSquare/> Estado
                         </button>
                         <button
                           onClick={() => handleStartEdit(tarea)}
                           style={{ marginRight: '0.5rem' }}
                         >
-                          ✏️ Editar
+                          <Pencil/> Editar
                         </button>
                         <button onClick={() => handleEliminar(tarea._id, tarea.actividadId)}>
-                          🗑️
+                          <Trash />
                         </button>
                       </>
                     )}
@@ -181,6 +182,7 @@ export default function ABMtareas({ actividades = [], onActualizarLista }) {
             })}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   );

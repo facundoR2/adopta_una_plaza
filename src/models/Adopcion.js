@@ -15,6 +15,13 @@ const adopcionSchema = new mongoose.Schema({
         type: Date,
         default: Date.now
     },
+    //---new---//
+    tipo: {
+        type: String,
+        enum: ['voluntario', 'grupo'],
+        default: 'voluntario'
+    },
+    //-----_//
     estado: {
         type: String,
         enum: ['activa', 'finalizada'],

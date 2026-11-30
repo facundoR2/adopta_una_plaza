@@ -6,11 +6,9 @@ export function validateStep1(data) {
     if (!data.nombre || data.nombre.trim() === '') {
         errors.nombre = 'El nombre es obligatorio.';
     }
-
     if (!data.apellido || data.apellido.trim() === '') {
         errors.apellido = 'El apellido es obligatorio.';
     }
-
     if (!data.email || data.email.trim() === '') {
         errors.email = 'El correo electrónico es obligatorio.';
     } else {
@@ -21,8 +19,8 @@ export function validateStep1(data) {
         }
     }
 
-    if (!data.password || data.password.length < 6) {
-        errors.password = 'La contraseña debe tener al menos 6 caracteres.';
+    if (!data.password || data.password.length < 8) {
+        errors.password = 'La contraseña debe tener al menos 8 caracteres.';
     }
 
     return errors;

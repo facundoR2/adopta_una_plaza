@@ -1,0 +1,21 @@
+.carrusel { position: relative; }
+
+/* scroll-snap: cada tarjeta "se acomoda" al deslizar */
+.pista { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1rem;
+  padding: .5rem 1rem 1rem; text-align: left; scrollbar-width: none; }
+.pista::-webkit-scrollbar { display: none; }
+.pista:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 12px; }
+
+.item { flex: 0 0 min(280px, 82%); scroll-snap-align: start; }
+
+.flecha { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%; background: #fff; color: var(--color-text-dark);
+  border: 1px solid var(--color-border); box-shadow: var(--shadow); transition: background .2s, color .2s, opacity .2s; }
+.flecha:hover:not(:disabled) { background: var(--color-brand); color: #fff; }
+.flecha:disabled { opacity: 0; pointer-events: none; } /* en los extremos desaparece */
+.flecha:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.anterior { left: .25rem; }
+.siguiente { right: .25rem; }
+
+/* En pantallas táctiles se desliza con el dedo: las flechas sobran */
+@media (hover: none) { .flecha { display: none; } }

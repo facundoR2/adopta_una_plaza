@@ -1,0 +1,36 @@
+.pagina { max-width: 720px; margin: 0 auto 2rem; text-align: center; }
+.titulo { margin: 0 0 .5rem; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.2; }
+.lead { margin: 0 auto 1.5rem; max-width: 52ch; color: var(--color-text-muted); }
+
+.formulario { display: grid; gap: 1.25rem; text-align: left; }
+.grupo { min-inline-size: 0; margin: 0; padding: 1.25rem; background: var(--color-bg-card);
+  border: 1px solid var(--color-border); border-radius: var(--radius-card); }
+.grupo legend { padding: 0 .5rem; font-weight: 700; }
+.opciones { display: grid; gap: .6rem; margin-top: .5rem; }
+
+/* Cada opción es una tarjeta clicable. El radio real queda invisible pero activo (teclado y lectores de pantalla) */
+.opcion { position: relative; display: flex; align-items: center; gap: .85rem; padding: .7rem .9rem; cursor: pointer;
+  background: #fff; border: 2px solid var(--color-border); border-radius: 14px; transition: border-color .15s, background .15s; }
+.opcion:hover { border-color: var(--color-brand); }
+.opcion input { position: absolute; opacity: 0; pointer-events: none; }
+.opcion:has(input:checked) { border-color: var(--color-brand); background: var(--color-brand-light); }
+.opcion:has(input:focus-visible) { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.opcion:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+.opcion:has(input:disabled):hover { border-color: var(--color-border); }
+
+.miniatura { position: relative; display: grid; place-items: center; flex: none; width: 52px; height: 52px; overflow: hidden;
+  border-radius: 10px; background: var(--color-gray-light); color: var(--color-text-muted); font-size: 1.4rem; }
+.miniatura img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.texto { display: flex; flex-direction: column; min-width: 0; }
+.texto small { color: var(--color-text-muted); }
+.tilde { margin-left: auto; flex: none; color: var(--color-brand); opacity: 0; }
+.opcion:has(input:checked) .tilde { opacity: 1; }
+
+.nota { margin: 0; font-size: .9rem; color: var(--color-text-muted); text-align: center; }
+.nota a { color: var(--color-brand); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.error { margin: 0; padding: .6rem .8rem; border-left: 4px solid #b42318; border-radius: 8px; background: #fef3f2;
+  color: #7a271a; font-size: .9rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+
+.iconoExito { display: grid; place-items: center; width: 64px; height: 64px; margin: 1rem auto; border-radius: 50%;
+  background: var(--color-brand-light); color: var(--color-brand); font-size: 2rem; }

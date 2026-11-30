@@ -1,0 +1,240 @@
+
+/*header de la pagina.*/
+.plazas-page header.page-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+
+.plazas-page .estado-vivo { justify-content: center; }
+.plazas-page {
+  --pz-verde: #2e7d32;
+  --pz-verde-claro: #e8f5e9;
+  --pz-ambar: #b26a00;
+  --pz-texto: #1f2a24;
+  --pz-gris: #e3e8e5;
+}
+ 
+/* ---------- Tarjeta ---------- */
+.plazas-page .plaza-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.plazas-page .plaza-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+ 
+/* El botón principal ocupa toda la parte superior de la tarjeta */
+.plaza-card-main {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.plaza-card-main:focus-visible,
+.plazas-page .btn-votar:focus-visible {
+  outline: 3px solid var(--pz-verde);
+  outline-offset: 2px;
+}
+ 
+/* Foto como <img> (accesible y con carga diferida) */
+.plazas-page .plaza-card-image {
+  position: relative;
+  overflow: hidden;
+  min-height: 160px;
+  background: linear-gradient(135deg, #c8e6c9, #a5d6a7);
+}
+.plazas-page .plaza-card-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.plazas-page .plaza-card-image::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent 60%);
+  pointer-events: none;
+}
+.plazas-page .plaza-image-title {
+  position: relative;
+  z-index: 2;
+}
+.plaza-sin-foto {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+  opacity: 0.6;
+}
+ 
+/* Posición en el ranking */
+.plaza-rank {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  min-width: 2.2rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--pz-texto);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.plaza-rank.rank-1 { background: #ffd54f; }
+.plaza-rank.rank-2 { background: #cfd8dc; }
+.plaza-rank.rank-3 { background: #ffcc80; }
+ 
+.plazas-page .plaza-id {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+ 
+/* ---------- Pie: votos + barra + botón ---------- */
+.plazas-page .plaza-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 1rem;
+}
+.plaza-votos {
+  flex: 1;
+  min-width: 0;
+}
+.plaza-votos-num {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.plaza-barra {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pz-gris);
+  overflow: hidden;
+}
+.plaza-barra > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--pz-verde);
+  transition: width 0.5s ease;
+}
+ 
+/* Botón de votar: objetivo táctil de al menos 44 px */
+.plazas-page .btn-votar {
+  min-height: 44px;
+  min-width: 104px;
+  padding: 0 1rem;
+  cursor: pointer;
+}
+.plazas-page .btn-votar:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+ 
+/* Resaltado cuando suben los votos en vivo */
+.plazas-page .plaza-card.votos-subieron {
+  animation: pz-pulso 1.2s ease;
+}
+@keyframes pz-pulso {
+  0%   { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.55); }
+  100% { box-shadow: 0 0 0 14px rgba(46, 125, 50, 0); }
+}
+ 
+/* ---------- Estado en vivo ---------- */
+.estado-vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.estado-vivo-punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.estado-vivo.on { color: var(--pz-verde); }
+.estado-vivo.on .estado-vivo-punto { background: var(--pz-verde); }
+.estado-vivo.off { color: var(--pz-ambar); }
+.estado-vivo.off .estado-vivo-punto { background: var(--pz-ambar); }
+ 
+/* ---------- Skeleton de carga ---------- */
+.plaza-skeleton .plaza-card-image {
+  background: var(--pz-gris);
+}
+.sk-linea {
+  display: block;
+  height: 12px;
+  margin: 0.5rem 0;
+  border-radius: 6px;
+  background: var(--pz-gris);
+}
+.sk-corta { width: 40%; }
+.plaza-skeleton {
+  animation: pz-brillo 1.4s ease-in-out infinite;
+}
+@keyframes pz-brillo {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+ 
+/* ---------- Estados (error / vacío) ---------- */
+.plazas-page .status-text {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 1.5rem 1rem;
+}
+ 
+/* ---------- Aviso tipo toast ---------- */
+.plazas-aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 50;
+  max-width: min(92vw, 420px);
+  padding: 0.75rem 1.25rem;
+  border-radius: 12px;
+  background: #1f2a24;
+  color: #fff;
+  font-size: 0.95rem;
+  text-align: center;
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.plazas-aviso.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+ 
+/* Respeta a quienes desactivan las animaciones en su sistema */
+@media (prefers-reduced-motion: reduce) {
+  .plazas-page * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

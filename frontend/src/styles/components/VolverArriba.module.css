@@ -1,0 +1,19 @@
+/* Para moverlo de esquina cambiá right/bottom (ej.: left para la izquierda) */
+.boton { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 15;
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  font-size: 1.5rem; cursor: pointer; color: #fff;
+
+  /* Efecto vidrio: verde de la página (#1f4d3a = 31 77 58) semitransparente + desenfoque de lo que hay detrás */
+  background: rgba(29, 136, 56, 0.75); /* subir el .75 = más sólido; bajarlo = más transparente (no bajar de ~.7: se pierde contraste) */
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / .35); /* borde claro: el "canto" del vidrio */
+  box-shadow: 0 4px 12px rgb(0 0 0 / .2);
+  transition: background .2s; }
+.boton:hover { background: rgb(31 77 58 / .9); }
+.boton:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
+
+/* Navegadores sin backdrop-filter: verde sólido, así el icono nunca queda ilegible */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .boton { background: var(--pl-green); }
+}

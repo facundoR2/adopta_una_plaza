@@ -9,11 +9,10 @@ const { verificarToken, verificarRol } = require('../middlewares/authMiddleware'
 router.post('/actividad', verificarToken,verificarRol('coordinador') , crearActividad );
 //buscar actividades del coordinador.
 router.get('/coordinador', verificarToken,verificarRol('coordinador'), obtenerActividadesCoord );
-// buscar actividades del usuario( intencionado para los vecinos registrados pero creo que facudelfuturo lo podria usar para coord y vecino.
+// buscar actividades del usuario( para los vecinos registrados pero creo que facudelfuturo lo podria usar para coord y vecino.
 router.get('/mis-actividades', verificarToken, obtenerActividadesCoord);
 
-//buscar actividad.
-//router.get('/:id', verificarRol("coordinador"));
+
 //actualizar actividad.
 router.put('/:id', verificarToken, verificarRol('coordinador'), actualizarActividad);
 

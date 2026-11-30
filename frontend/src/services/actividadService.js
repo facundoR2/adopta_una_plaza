@@ -1,7 +1,7 @@
 import { getApiBaseUrl } from "./Apiconfig";
 
 export async function getMisActividades() {
-  const response = await fetch(`${getApiBaseUrl()}/mis-actividades`, {
+  const response = await fetch(`${getApiBaseUrl()}/actividades/mis-actividades`, {
     credentials: 'include'
   });
   if (!response.ok) throw new Error('No se pudieron cargar tus actividades');
@@ -18,7 +18,7 @@ export async function getActividades(mes) {
 
 //funcion de coordinador para buscar actividades anexadas a la plaza/s.
 export async function getCoordActivitys() {
-  const response = await fetch(`${getApiBaseUrl()}/coordinador`, {
+  const response = await fetch(`${getApiBaseUrl()}/actividades/coordinador`, {
     method: 'GET',
     headers: {'Content-Type': 'application/json' },
     credentials: 'include'
@@ -28,7 +28,7 @@ export async function getCoordActivitys() {
   }
   return response.json();
 }
-
+//funcion para buscar las plazas adoptadas por el usuariop.
 export async function getMisPlazas() {
   const response = await fetch(`${getApiBaseUrl()}/usuarios/mis-plazas`,{
     credentials: 'include'
@@ -44,52 +44,52 @@ export async function getActividad(id) {
   return response.json();
 }
 
+// Las rutas del back: POST /actividades/actividad, PUT /actividades/:id, PATCH /actividades/:id/tareas (todas con sesión y rol coordinador)
 export async function createActividad(data) {
-  const response = await fetch(`${getApiBaseUrl()}/actividades`, {
+  const response = await fetch(`${getApiBaseUrl()}/actividades/actividad`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify(data),
   });
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => null);
-    throw new Error(errorData?.mensaje || 'Error al crear actividad');
-  }
-  return response.json();
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(body?.mensaje || 'Error al crear actividad');
+  return body;
 }
 
 export async function updateActividad(id, data) {
-  const response = await fetch(`${getApiBaseUrl()}/${id}`, {
+  const response = await fetch(`${getApiBaseUrl()}/actividades/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify(data),
   });
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => null);
-    throw new Error(errorData?.mensaje || 'Error al actualizar actividad');
-  }
-  return response.json();
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(body?.mensaje || 'Error al actualizar actividad');
+  return body;
 }
 
+// OJO: el back todavía no tiene la ruta DELETE /actividades/:id (está comentada en actividadRoutes.js)
 export async function deleteActividad(id) {
-  const response = await fetch(`${getApiBaseUrl()}/${id}`, {
+  const response = await fetch(`${getApiBaseUrl()}/actividades/${id}`, {
     method: 'DELETE',
+    credentials: 'include',
   });
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => null);
-    throw new Error(errorData?.mensaje || 'Error al eliminar actividad');
-  }
-  return response.json();
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(body?.mensaje || 'No se pudo eliminar la actividad');
+  return body;
 }
 
-export async function updateTarea(actividadId, tareaId, completada) {
-  const response = await fetch(`${getApiBaseUrl()}/${actividadId}/tareas/${tareaId}`, {
+// Reemplaza la lista de tareas de la actividad y devuelve la actividad actualizada (con la plaza poblada).
+// (El back no tiene una ruta por tarea: se manda el arreglo completo.)
+export async function actualizarTareas(actividadId, tareas) {
+  const response = await fetch(`${getApiBaseUrl()}/actividades/${actividadId}/tareas`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ completada }),
+    credentials: 'include',
+    body: JSON.stringify({ tareas }),
   });
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => null);
-    throw new Error(errorData?.mensaje || 'Error al actualizar tarea');
-  }
-  return response.json();
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(body?.mensaje || 'No se pudo guardar la tarea');
+  return body;
 }

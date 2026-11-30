@@ -1,5 +1,6 @@
 import React, { useState} from "react";
 import { crearNoticia, actualizarNoticia, eliminarNoticia} from "../services/noticiaService.js";
+import { Newspaper, Pencil, PlusCircle, NotebookTabs, Trash } from "lucide-react";
 
 export default function ABMNoticias({ noticias = [], onActualizarLista }) {
     const [noticiaEditar, setNoticiaEditar] = useState(null);
@@ -63,6 +64,7 @@ export default function ABMNoticias({ noticias = [], onActualizarLista }) {
 
     const handleDelete = async (id) => {
         if (!window.confirm('¿Eliminar esta noticia definitivamente? Esta accion no se puede deshacer.'))
+            //recordar armar toasts o notis si da tiempo.
             return;
         try {
             await eliminarNoticia(id);
@@ -77,13 +79,13 @@ export default function ABMNoticias({ noticias = [], onActualizarLista }) {
     return (
         <div className="abm-container">
             <div className="abm-header">
-                <h2>📰 Gestión de Noticias</h2>
+                <h2><Newspaper/> Gestión de Noticias</h2>
                 <p>Creá, editá, publicá/despublicá o eliminá las publicaciones del programa.</p>
             </div>
 
             {/* --- FORMULARIO --- */}
             <div className="abm-card-form">
-                <h3>{noticiaEditar ? '✏️ Editar Noticia' : '➕ Nueva Noticia'}</h3>
+                <h3>{noticiaEditar ? <><Pencil /> Editar Noticia  </> : <> <PlusCircle /> Nueva Noticia</>}</h3>
                 <form onSubmit={handleSubmit} className="abm-form">
                     <div className="form-group">
                         <label>Título</label>
@@ -158,7 +160,7 @@ export default function ABMNoticias({ noticias = [], onActualizarLista }) {
 
             {/* --- TABLA --- */}
             <div className="abm-card-table">
-                <h3>📋 Noticias Registradas</h3>
+                <h3> <NoNotebookTabs /> Noticias Registradas</h3>
                 {noticias.length === 0 ? (
                     <p className="no-data">No hay noticias registradas aún.</p>
                 ) : (
@@ -187,21 +189,21 @@ export default function ABMNoticias({ noticias = [], onActualizarLista }) {
                                         title="Editar noticia"
                                         onClick={() => handleStartEdit(noticia)}
                                     >
-                                        ✏️ Editar
+                                        <Pencil /> Editar
                                     </button>
                                     <button
                                         className="btn-action toggle"
                                         title={noticia.publicado ? 'Despublicar' : 'Publicar'}
                                         onClick={() => handleTogglePublicado(noticia)}
                                     >
-                                        {noticia.publicado ? '🙈 Despublicar' : '📣 Publicar'}
+                                        {noticia.publicado ? ' Despublicar' : ' Publicar'}
                                     </button>
                                     <button
                                         className="btn-action delete"
                                         title="Eliminar noticia"
                                         onClick={() => handleDelete(noticia._id)}
                                     >
-                                        🗑️ Eliminar
+                                        <Trash /> Eliminar
                                     </button>
                                 </td>
                             </tr>

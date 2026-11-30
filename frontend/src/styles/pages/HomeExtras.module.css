@@ -1,0 +1,20 @@
+/* ---------- Hero con imagen de fondo y degradado a negro ---------- */
+/* La imagen es una capa aparte (.fondoHero) detrás del contenido: no depende del "background" de tu HomePage.css */
+.fondoHero { position: absolute; inset: 0; z-index: -1; background-color: #2b3a30; /* si la imagen no carga, el texto blanco sigue legible */
+  background-size: cover; background-position: center; background-repeat: no-repeat; }
+.heroConImagen:global(.hero-section) {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: clamp(320px, 55vh, 500px); border-color: transparent;
+}
+.heroConImagen:global(.hero-section) :global(.eyebrow),
+.heroConImagen:global(.hero-section) :global(h1),
+.heroConImagen:global(.hero-section) :global(.hero-subtitle) { color: #fff; text-shadow: 0 1px 8px rgb(0 0 0 / .4); }
+
+/* ---------- Tarjeta de estadísticas ---------- */
+.estadisticas { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin: 0; padding: 0; list-style: none; }
+.estadistica { display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: 1.25rem 1rem; text-align: center;
+  background: #fff; border: 1px solid var(--color-border); border-radius: 16px; }
+.icono { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; font-size: 1.6rem;
+  background: var(--color-brand-light); color: var(--color-brand); }
+.numero { font-size: clamp(2rem, 6vw, 2.75rem); font-weight: 800; line-height: 1; color: var(--color-brand); font-variant-numeric: tabular-nums; }
+.etiqueta { font-weight: 600; color: var(--color-text-muted); }

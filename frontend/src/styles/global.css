@@ -1,12 +1,13 @@
 :root {
   --color-brand: #3BA051;
-  --color-brand-light: #E8F5E9;
-  --color-bg-main: #FFFFFF;
-  --color-bg-card: #F8F9FA;
+  --color-brand-light: #dfece0;
+  --color-brand-icon: #dfece0;
+  --color-bg-main: #dfece0;
+  --color-bg-card: #edfaef;
   --color-text-dark: #333333;
   --color-text-muted: #757575;
-  --color-border: #E0E0E0;
-  --border: #E0E0E0;
+  --color-border: #dde2de;
+  --border: #dbe0da;
   --color-terracota: #C96A4A;
   --color-footer-bg: #C96A4A;
   --color-footer-text: #FFFFFF;
@@ -18,7 +19,7 @@
   --accent-border: rgba(59, 160, 81, 0.35);
   --text-h: var(--color-text-dark);
   --social-bg: rgba(59, 160, 81, 0.08);
-  --shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+  --shadow: 0 20px 40px rgba(179, 94, 15, 0.08);
   --radius-card: 24px;
   --shadow-soft: 0 24px 60px rgba(0, 0, 0, 0.12);
 }

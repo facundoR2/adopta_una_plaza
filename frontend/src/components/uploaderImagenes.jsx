@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { subirImagen, subirImagenes } from '../services/Cloudinaryservice.js';
 
 
-export default function SubidorImagenes({ valor, onChange, multiple = false, folder}) {
+export default function SubidorImagenes({ valor, onChange, multiple = false, folder, onUploadingChange}) {
     const [subiendo, setSubiendo] = useState(false);
 
     const urls = multiple ? (valor || []) : (valor ? [valor] : []);
@@ -11,12 +11,13 @@ export default function SubidorImagenes({ valor, onChange, multiple = false, fol
         const files = Array.from(e.target.files || []);
         if ( files.length === 0) return;
         setSubiendo(true);
+        onUploadingChange?.(true);
         try{
             if (multiple) {
-                const nuevasUrls = await subirImagenes(files, folder);
+                const nuevasUrls = await subirImagenes(files, folder, 'avances');
                 onChange([...(valor || []), ...nuevasUrls]);
             } else {
-                const url = await subirImagen(files[0], folder);
+                const url = await subirImagen(files[0], folder, 'avances');
                 onChange(url);
             }
         } catch (error) {
@@ -24,6 +25,7 @@ export default function SubidorImagenes({ valor, onChange, multiple = false, fol
             alert(error.message);
         } finally {
             setSubiendo(false);
+            onUploadingChange?.(false);
             e.target.value = ''; // permite volver a elegir el mismo archivo.
         }
     };

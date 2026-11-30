@@ -2,14 +2,33 @@ const mongoose = require('mongoose');
 const Actividad = require('../models/Actividad');
 const Adopcion = require('../models/Adopcion');
 const Jornada = require('../models/Jornada');
+const { hayJornadaActiva } = require('../utils/Jornadautils');
 
 //funcionalidad para registrar actividades (ABM)
+
+// Acepta [{ descripcion, completada, _id? }]: descarta las vacías y conserva el _id de las tareas que ya existían.
+// Devuelve null si no llegó un arreglo (o sea: "no tocar las tareas").
+function normalizarTareas(tareas) {
+    if (!Array.isArray(tareas)) return null;
+    return tareas
+        .filter((t) => t && typeof t.descripcion === 'string' && t.descripcion.trim().length > 0)
+        .map((t) => ({
+            ...(mongoose.isValidObjectId(t._id) ? { _id: t._id } : {}),
+            descripcion: t.descripcion.trim(),
+            completada: Boolean(t.completada)
+        }));
+}
 
 //controlar registro de actividad.
 const crearActividad = async (req, res) => {
     try {
+
+        const jornadaVigente = await hayJornadaActiva();
+        if (!jornadaVigente) {
+            return res.status(403).json({ mensaje: 'La jornada activa terminó. la app entra en modo votación. no se pueden crear actividades'});
+        }
         const usuarioId = req.usuario._id;
-        const { nombre, descripcion, fechaProgramada, plaza } = req.body;
+        const { nombre, descripcion, fechaProgramada, plaza, tareas } = req.body;
 
         //validaciones de presencia.
         if(!nombre || nombre.trim().length === 0) {
@@ -51,12 +70,13 @@ const crearActividad = async (req, res) => {
             return res.status(403).json({ mensaje: 'No podes crear actividades para una plaza que no adoptaste'});
         }
 
-        //creamos una actividad vacia para agregar despues en el checklist)
+        //las tareas son opcionales: se pueden cargar al crear o agregar despues.
         const nuevaActividad = await Actividad.create({
             nombre,
             descripcion,
             fechaProgramada,
-            plaza
+            plaza,
+            tareas: normalizarTareas(tareas) ?? []
         });
 
         const actividadPoblada = await Actividad.findById(nuevaActividad._id).populate('plaza', 'nombre barrio');
@@ -74,7 +94,7 @@ const actualizarActividad = async (req, res) =>{
     try{
         const usuarioId = req.usuario._id;
         const { id } = req.params;
-        const { nombre, descripcion, fechaProgramada, plaza, estado } = req.body;
+        const { nombre, descripcion, fechaProgramada, plaza, estado, tareas } = req.body;
 
         const actividad = await Actividad.findById(id);
         if (!actividad) {
@@ -123,6 +143,15 @@ const actualizarActividad = async (req, res) =>{
             }
         }
 
+        // tareas: mismo criterio que actualizarTareas (fuera de jornada la app esta en modo votacion)
+        const tareasNuevas = normalizarTareas(tareas);
+        if (tareasNuevas) {
+            if (!(await hayJornadaActiva())) {
+                return res.status(403).json({ mensaje: 'La jornada activa terminó la app está en modo votacion, no se pueden modificar tareas'});
+            }
+            actividad.tareas = tareasNuevas;
+        }
+
         actividad.nombre = nombre ?? actividad.nombre;
         actividad.descripcion = descripcion ?? actividad.descripcion;
         actividad.fechaProgramada = fechaProgramada ?? actividad.fechaProgramada;
@@ -145,6 +174,12 @@ const actualizarActividad = async (req, res) =>{
 
 const actualizarTareas = async (req, res) => {
     try {
+
+        //fuera de jornada entra en modo votacion.
+        const jornadaActiva = await hayJornadaActiva();
+        if (!jornadaActiva) {
+            return res.status(403).json({ mensaje: 'La jornada activa terminó la app está en modo votacion, no se pueden modificar tareas'})
+        }
         const usuarioId = req.usuario._id;
         const { id } = req.params;
         const { tareas } = req.body;

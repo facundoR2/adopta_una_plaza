@@ -21,3 +21,9 @@ export async function getAvancesPorActividad(actividadId) {
     if (!response.ok) throw new Error('No se pudieron cargar los avances');
     return response.json();
 };
+
+export async function getAvancesPorPlaza(plazaId) {
+    const response = await fetch(`${getApiBaseUrl()}/avances/plaza/${plazaId}`);
+    if (!response.ok) throw new Error('No se pudieron cargar los avances de la plaza');
+    return response.json();
+};

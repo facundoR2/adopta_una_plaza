@@ -48,6 +48,8 @@ const authRoutes = require('./routes/authRoutes');
 const noticiaRoutes = require('./routes/noticiaRoutes');
 const usuarioRoutes = require('./routes/usuarioRoutes');
 const avanceRoutes = require('./routes/AvanceRoutes');
+const jornadaRoutes = require('./routes/jornadaRoutes');
+const uploadsRoutes = require('./routes/uploadsRoutes');
 
 
 // rutas de prueba.
@@ -63,6 +65,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/noticias', noticiaRoutes);
 app.use('/api/usuarios', usuarioRoutes);
 app.use('/api/avances', avanceRoutes);
+app.use('/api/jornadas', jornadaRoutes);
+app.use('/api/uploads', uploadsRoutes);
 
 
 module.exports = app;

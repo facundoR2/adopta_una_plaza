@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { registerUser } from '../services/usuarioService';
 import { useNavigate } from 'react-router-dom';
+import { fetchPlazas } from '../services/plazaService';
 
 export default function Step2PlazaSelection({ data, updateFields, onBack, onRegisterSuccess }) {
     const [plazas, setPlazas] = useState([]);
@@ -13,10 +14,9 @@ export default function Step2PlazaSelection({ data, updateFields, onBack, onRegi
 
     // Cargar las plazas disponibles desde el backend si no vienen por props
     useEffect(() => {
-        async function fetchPlazas() {
+        async function CargarPlazas() {
             try {
-                const response = await fetch('/api/plazas');
-                const dataPlazas = await response.json();
+                const dataPlazas = await fetchPlazas();
                 setPlazas(dataPlazas);
                 setLoadingPlazas(false);
             } catch (err) {
@@ -25,7 +25,7 @@ export default function Step2PlazaSelection({ data, updateFields, onBack, onRegi
                 setLoadingPlazas(false);
             }
         }
-        fetchPlazas();
+        CargarPlazas();
     }, []);
 
     const handleSelectPlaza = (plazaId) => {
@@ -94,7 +94,7 @@ export default function Step2PlazaSelection({ data, updateFields, onBack, onRegi
             )}
 
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2rem' }}>
-                <button type="button" onClick={onBack} style={{ padding: '10px 20px', cursor: 'pointer' }}>
+                <button className='btn-tertiary' onClick={onBack} style={{ padding: '10px 20px', cursor: 'pointer' }}>
                     Volver atrás
                 </button>
                 <button

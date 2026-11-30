@@ -1,0 +1,13 @@
+.tarjeta { display: flex; flex-direction: column; overflow: hidden; text-align: left;
+  background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: 16px; }
+
+.foto { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden;
+  background: var(--color-gray-light); color: var(--color-text-muted); font-size: 2rem; }
+.foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.insignia { position: absolute; left: .5rem; top: .5rem; padding: .15rem .6rem; border-radius: 999px;
+  background: rgb(0 0 0 / .6); color: #fff; font-size: .75rem; font-weight: 600; }
+
+.cuerpo { display: flex; flex: 1; flex-direction: column; gap: .25rem; padding: 1rem; }
+.nombre { margin: 0; font-size: 1.05rem; }
+.barrio { margin: 0; font-size: .9rem; color: var(--color-text-muted); }
+.pie { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; margin-top: auto; padding-top: .75rem; }

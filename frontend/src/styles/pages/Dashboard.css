@@ -1,0 +1,322 @@
+:root {
+  --dashboard-bg: #f5f7f9;
+  --dashboard-card: #ffffff;
+  --dashboard-border: #e5e7eb;
+  --dashboard-muted: #6b7280;
+}
+ 
+.coordinator-dashboard,
+.vecino-dashboard,
+.admin-dashboard {
+  min-height: 100vh;
+  background: var(--dashboard-bg);
+}
+ 
+.dashboard-container {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+ 
+/* Sin esto, un hijo más ancho que la pantalla (ej. la tabla de un ABM)
+   obliga al contenedor flex a ensancharse y toda la página scrollea de costado. */
+.dashboard-container > * {
+  min-width: 0;
+}
+ 
+.dashboard-hero,
+.dashboard-panel {
+  background: var(--dashboard-card);
+  border: 1px solid var(--dashboard-border);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+}
+ 
+/* Si una tabla es más ancha que la pantalla, scrollea adentro del panel
+   en vez de romper el layout de toda la página. */
+.dashboard-panel {
+  overflow-x: auto;
+}
+ 
+.error-panel {
+  border-color: #f3c4c4;
+  background: #fff7f7;
+}
+ 
+.texto-error {
+  margin: 0;
+  color: #b63737;
+}
+ 
+.texto-cargando {
+  margin: 0;
+  text-align: center;
+  padding: 24px 0;
+  color: var(--dashboard-muted);
+}
+ 
+/* ---------- Hero ---------- */
+ 
+.dashboard-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+ 
+.hero-copy {
+  max-width: 620px;
+}
+ 
+.hero-copy .eyebrow,
+.panel-header .eyebrow,
+.section-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dashboard-muted);
+  margin-bottom: 10px;
+}
+ 
+.dashboard-hero h1,
+.panel-header h2 {
+  font-size: 1.7rem;
+  margin: 0 0 14px;
+}
+ 
+.hero-text {
+  max-width: 560px;
+  line-height: 1.7;
+  color: #494d53;
+}
+ 
+/* En celular los botones ocupan todo el ancho, apilados: más fáciles de tocar */
+.hero-actions,
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+ 
+.hero-actions > button,
+.action-buttons > button {
+  width: 100%;
+}
+ 
+/* ---------- Paneles ---------- */
+ 
+.panel-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+ 
+/* ---------- Noticias (dashboard del coordinador) ---------- */
+ 
+.news-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+ 
+.news-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--dashboard-bg);
+  border-radius: 24px;
+  overflow: hidden;
+}
+ 
+.news-card-image {
+  min-height: 160px;
+  background: linear-gradient(135deg, #dfe7f2 0%, #f9fafb 100%);
+}
+ 
+.news-card-body {
+  padding: 22px;
+}
+ 
+.news-card-body h3 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+ 
+.news-card-meta {
+  margin: 0 0 14px; /* antes tenía 12px de margen lateral y quedaba corrido respecto del título */
+  color: var(--dashboard-muted);
+  font-size: 0.95rem;
+}
+ 
+/* ---------- Botones (scopeados a los dashboards para no pisar Home/Registro) ---------- */
+ 
+:is(.coordinator-dashboard, .vecino-dashboard, .admin-dashboard) .btn-primary,
+:is(.coordinator-dashboard, .vecino-dashboard, .admin-dashboard) .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px; /* área táctil cómoda */
+  border: none;
+  border-radius: 14px;
+  padding: 12px 18px;
+  font-weight: 700;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+ 
+:is(.coordinator-dashboard, .vecino-dashboard, .admin-dashboard) .btn-primary:hover,
+:is(.coordinator-dashboard, .vecino-dashboard, .admin-dashboard) .btn-secondary:hover {
+  opacity: 0.95;
+}
+ 
+:is(.coordinator-dashboard, .vecino-dashboard, .admin-dashboard) .btn-primary {
+  background: linear-gradient(90deg, var(--color-brand) 0%, var(--color-lime) 100%);
+  color: #ffffff;
+}
+ 
+:is(.coordinator-dashboard, .vecino-dashboard, .admin-dashboard) .btn-secondary {
+  background: #ffffff;
+  color: var(--color-text-dark);
+  border: 1px solid #d1d5db;
+}
+ 
+/* ---------- Dashboard del vecino: modal de avances ----------
+ * Scopeado a .vecino-dashboard para no pisar el modal del checklist
+ * que ya tiene ABMactividades.css en el dashboard del coordinador.
+ */
+ 
+.vecino-dashboard .modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 1000;
+}
+ 
+.vecino-dashboard .modal-content {
+  background: var(--dashboard-card);
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 24px 24px 0 0;
+  padding: 24px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+ 
+.vecino-dashboard .modal-content h3 {
+  margin: 0 0 16px;
+  font-size: 1.3rem;
+}
+ 
+.vecino-dashboard .modal-content h4 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  color: var(--dashboard-muted);
+}
+ 
+.vecino-dashboard .modal-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+ 
+.vecino-dashboard .btn-cancel {
+  background: #f1f2f4;
+  color: var(--color-text-dark);
+  border: none;
+  border-radius: 14px;
+  padding: 12px 20px;
+  min-height: 48px;
+  font-weight: 700;
+}
+ 
+.vecino-dashboard .avance-item {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--dashboard-border);
+  background: var(--dashboard-bg);
+  margin-bottom: 12px;
+}
+ 
+.vecino-dashboard .avance-item:last-child {
+  margin-bottom: 0;
+}
+ 
+.vecino-dashboard .avance-autor {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: var(--dashboard-muted);
+}
+ 
+/* =========================================================
+ * Tablet en adelante
+ * ========================================================= */
+@media (min-width: 641px) {
+  .dashboard-container {
+    padding: 28px 24px 40px;
+    gap: 24px;
+  }
+ 
+  .dashboard-hero,
+  .dashboard-panel {
+    padding: 28px;
+    border-radius: 28px;
+  }
+ 
+  .dashboard-hero h1,
+  .panel-header h2 {
+    font-size: clamp(2rem, 2.4vw, 2.6rem);
+  }
+ 
+  .hero-actions,
+  .action-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: auto;
+  }
+ 
+  .hero-actions > button,
+  .action-buttons > button {
+    width: auto;
+  }
+ 
+  .panel-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+ 
+  .vecino-dashboard .modal-overlay {
+    align-items: center;
+    padding: 20px;
+  }
+ 
+  .vecino-dashboard .modal-content {
+    max-width: 520px;
+    border-radius: 24px;
+  }
+}
+ 
+/* =========================================================
+ * Escritorio
+ * ========================================================= */
+@media (min-width: 981px) {
+  .dashboard-hero {
+    flex-direction: flex;
+    justify-items: center;
+    justify-content: space-between;
+    align-items: center;
+  }
+ 
+  .news-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,74 @@
+/* Colores por estado: se reutilizan en puntos del calendario, leyenda y tarjetas (--punto) */
+.pendiente, .diaPendiente { --punto: var(--color-terracota); }
+.enProceso, .diaEnProceso { --punto: var(--color-lime); }
+.completada, .diaCompletada { --punto: var(--color-brand); }
+.cancelada, .diaCancelada { --punto: var(--color-gray); }
+
+.calendario { text-align: left; }
+.titulo { margin: 0 0 1rem; font-size: 1.25rem; text-align: center; }
+.layout { display: grid; gap: 1.5rem; grid-template-columns: minmax(280px, 380px) 1fr; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+/* ---------- react-calendar con la estética del sistema ---------- */
+.calendario :global(.react-calendar) { width: 100%; max-width: 100%; padding: .75rem; background: #fff; font-family: inherit; line-height: 1.2;
+  border: 1px solid var(--color-border); border-radius: var(--radius-card); }
+.calendario :global(.react-calendar__navigation) { display: flex; align-items: center; height: auto; margin-bottom: .5rem; }
+.calendario :global(.react-calendar__navigation button) { min-width: 44px; min-height: 44px; border-radius: 12px; background: none; color: var(--color-text-dark); font-size: 1rem; font-weight: 700; }
+.calendario :global(.react-calendar__navigation button:enabled:hover),
+.calendario :global(.react-calendar__navigation button:enabled:focus) { background: var(--color-brand-light); }
+.calendario :global(.react-calendar__navigation__label) { flex-grow: 1 !important; }
+.calendario :global(.react-calendar__month-view__weekdays) { text-align: center; font-size: .75rem; font-weight: 700; text-transform: capitalize; color: var(--color-text-muted); }
+.calendario :global(.react-calendar__month-view__weekdays__weekday abbr) { text-decoration: none; }
+.calendario :global(.react-calendar__month-view__days__day--weekend) { color: var(--color-text-dark); }
+.calendario :global(.react-calendar__month-view__days__day--neighboringMonth) { color: var(--color-text-muted); opacity: .5; }
+
+.calendario :global(.react-calendar__tile) { position: relative; padding: 0; aspect-ratio: 1; margin: 2px 0; border-radius: 12px; background: none;
+  color: var(--color-text-dark); font-weight: 500; transition: background .15s, color .15s; }
+.calendario :global(.react-calendar__tile:enabled:hover),
+.calendario :global(.react-calendar__tile:enabled:focus) { background: var(--color-brand-light); }
+.calendario :global(.react-calendar__tile--now),
+.calendario :global(.react-calendar__tile--now:enabled:hover),
+.calendario :global(.react-calendar__tile--now:enabled:focus) { background: none; box-shadow: inset 0 0 0 2px var(--color-brand); }
+
+/* día con actividades: fondo suave + punto del color de su estado */
+.calendario .conActividad, .calendario .conActividad:enabled:hover { background: var(--color-brand-light); font-weight: 700; }
+.calendario .conActividad::after { content: ''; position: absolute; bottom: 6px; left: 50%; width: 6px; height: 6px; margin-left: -3px;
+  border-radius: 50%; background: var(--punto, var(--color-brand)); }
+.calendario .diaCancelada { text-decoration: line-through; opacity: .7; }
+
+/* día seleccionado (va al final y con doble clase para ganarle a todo lo anterior) */
+.calendario :global(.react-calendar__tile.react-calendar__tile--active),
+.calendario :global(.react-calendar__tile.react-calendar__tile--active:enabled:hover),
+.calendario :global(.react-calendar__tile.react-calendar__tile--active:enabled:focus) { background: var(--color-brand); color: #fff; box-shadow: none; }
+.calendario :global(.react-calendar__tile.react-calendar__tile--active)::after { background: #fff; }
+
+.leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .75rem 0 0; padding: 0; list-style: none; font-size: .8rem; color: var(--color-text-muted); }
+.leyenda li { display: flex; align-items: center; gap: .4rem; }
+.punto { width: 10px; height: 10px; border-radius: 50%; background: var(--punto); }
+
+/* ---------- panel del día ---------- */
+.resumen { display: grid; gap: .9rem; }
+.fecha { margin: 0; font-size: 1.1rem; }
+.sinActividad { margin: 0; padding: 1rem; text-align: center; color: var(--color-text-muted);
+  border: 2px dashed var(--color-border); border-radius: 14px; }
+.error { margin: 0; padding: .6rem .8rem; border-left: 4px solid #b42318; border-radius: 8px; background: #fef3f2; color: #7a271a; font-size: .9rem; }
+
+.actividad { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: #fff; border: 1px solid var(--color-border);
+  border-left: 5px solid var(--punto); border-radius: 14px; }
+.cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
+.nombre { margin: 0; font-size: 1.05rem; }
+.estado { padding: .15rem .7rem; border-radius: 999px; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+  color: var(--color-text-dark); background: color-mix(in srgb, var(--punto) 22%, #fff); }
+.plaza { display: flex; align-items: center; gap: .35rem; margin: 0; font-size: .9rem; color: var(--color-text-muted); }
+.descripcion { margin: 0; white-space: pre-wrap; font-size: .9rem; }
+
+.tareasBloque { display: grid; gap: .5rem; padding-top: .6rem; border-top: 1px solid var(--color-border); }
+.tareasTitulo { display: flex; justify-content: space-between; align-items: baseline; font-size: .85rem; color: var(--color-text-muted); }
+.tareasTitulo h5 { margin: 0; font-size: .95rem; color: var(--color-text-dark); }
+.progreso { width: 100%; height: 8px; accent-color: var(--color-brand); }
+.listaTareas { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; }
+.tarea { display: flex; align-items: center; gap: .65rem; min-height: 44px; cursor: pointer; }
+.tarea input { flex: none; width: 20px; height: 20px; accent-color: var(--color-brand); }
+.tarea input:disabled { cursor: not-allowed; }
+.tachado { text-decoration: line-through; color: var(--color-text-muted); }
+.sinTareas { margin: 0; font-size: .9rem; color: var(--color-text-muted); }

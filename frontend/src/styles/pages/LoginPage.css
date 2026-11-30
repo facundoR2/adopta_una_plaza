@@ -219,3 +219,14 @@
     padding: 28px 24px;
   }
 }
+
+.form-error { margin: 0; padding: .6rem .8rem; border-left: 4px solid #b42318; border-radius: 8px;
+  background: #fef3f2; color: #7a271a; font-size: .9rem; text-align: left; }
+
+/* "¿No tienes cuenta? Regístrate": el enlace se distingue del texto que lo rodea */
+.extra-links a { color: var(--color-brand); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Icono dentro del campo: fijo a la izquierda, y el texto del input empieza después de él (antes el icono tapaba la primera letra) */
+.field { position: relative; display: flex; align-items: center; }
+.field > span { position: absolute; left: .9rem; display: grid; place-items: center; color: var(--color-text-muted); pointer-events: none; }
+.field > input { width: 100%; padding-left: 2.75rem; }

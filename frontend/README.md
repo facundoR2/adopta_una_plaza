@@ -1,5 +1,17 @@
 # React + Vite
 
+## Subida de imágenes a Cloudinary
+
+La aplicación sube las imágenes directamente a Cloudinary desde el navegador y guarda en el backend la URL segura devuelta. Para habilitarlo, configura en `frontend/.env`:
+
+```env
+VITE_CLOUDINARY_CLOUD_NAME=tu_cloud_name
+VITE_CLOUDINARY_UPLOAD_PRESET1=tu_preset_de_noticias
+VITE_CLOUDINARY_UPLOAD_PRESET2=tu_preset_de_avances
+```
+
+Los presets deben estar configurados como **unsigned** en Cloudinary. El preset de avances es el que se usa en los formularios de avances; el de noticias se mantiene para ese tipo de subida.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

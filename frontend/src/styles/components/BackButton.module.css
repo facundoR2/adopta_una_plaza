@@ -1,0 +1,25 @@
+.boton { 
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  gap: .5rem;
+  width: fit-content;
+  min-height: var(--pl-touch);
+  margin: 1.5rem 1rem; /* centrado y bien separado de la navbar */
+  padding: .6rem 1.5rem;
+  border: 2px solid var(--pl-green);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--pl-green);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.boton:hover {
+background: var(--pl-green);
+color: var(--color-terracota);
+}
+.boton:focus-visible {
+outline: 3px solid #000;
+outline-offset: 2px;
+}

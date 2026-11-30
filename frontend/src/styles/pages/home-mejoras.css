@@ -1,0 +1,168 @@
+home-page {
+  --hm-verde: #2e7d32;
+  --hm-verde-claro: #e8f5e9;
+}
+ 
+/* ---------- Hero ---------- */
+.home-page .hero-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(160deg, var(--hm-verde-claro), #ffffff 70%);
+}
+.home-page .hero-section .eyebrow {
+  align-self: center;
+  margin: 0.5rem 0.5rem 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  align-items: center;
+  color: var(--hm-verde);
+}
+/* El título principal ahora es un <h1> (antes era <h2>) */
+.home-page .hero-section h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.15;
+}
+.home-page .hero-subtitle {
+  max-width: 36rem;
+  margin: 0 auto 1.5rem;
+  font-size: 1.1rem;
+}
+ 
+/* Botones: dos niveles claros y objetivo táctil de al menos 44 px */
+.home-page .home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.home-page .home-actions button,
+.home-page .home-cierre button {
+  min-height: 44px;
+  padding: 0 1.5rem;
+  cursor: pointer;
+}
+.home-page .home-login-hint {
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+}
+.home-page .btn-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--hm-verde);
+  text-decoration: underline;
+  cursor: pointer;
+}
+ 
+/* ---------- Pasos como lista ordenada ---------- */
+.home-page ol.steps-wrapper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.home-page .step-cta {
+  margin-top: 0.75rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--hm-verde);
+  cursor: pointer;
+}
+.home-page .step-cta:hover {
+  text-decoration: underline;
+}
+.home-page .step-icon-svg {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+ 
+/* ---------- Cierre ---------- */
+.home-page .home-cierre {
+  text-align: center;
+}
+/* Grilla de Beneficios */
+.benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.benefit-card {
+  background: var(--dashboard-bg, #f5f7f9);
+  border: 1px solid var(--dashboard-border, #e5e7eb);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.benefit-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+.benefit-icon {
+  font-size: 2rem;
+  margin-bottom: 14px;
+}
+
+.benefit-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--color-text-dark, #111827);
+}
+
+.benefit-text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--dashboard-muted, #6b7280);
+  margin: 0;
+}
+
+/* Responsivo para tablets y móviles */
+@media (max-width: 980px) {
+  .benefits-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .benefits-grid {
+    grid-template-columns: 1fr;
+  }
+}
+ 
+/* ---------- Foco visible para teclado ---------- */
+.home-page button:focus-visible {
+  outline: 3px solid var(--hm-verde);
+  outline-offset: 3px;
+}
+ 
+/* ---------- Celular: botones a lo ancho, fáciles de tocar ---------- */
+@media (max-width: 480px) {
+  .home-page .home-actions {
+    flex-direction: column;
+  }
+  .home-page .home-actions button {
+    width: 100%;
+  }
+}
+
+.benefit-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .5rem; }
+.benefit-icon { display: grid; place-items: center; font-size: 2rem; line-height: 0; }
+.benefit-icon svg { display: block; }
+.benefit-title, .benefit-text { margin: 0; text-align: center; }

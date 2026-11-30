@@ -1,7 +1,7 @@
 import { getApiBaseUrl } from "./Apiconfig";
  //pasar estas funciones a authService.
 export async function checkEmailExists(email) {
-  const response = await fetch(`${getApiBaseUrl()}/verificar-email`, {
+  const response = await fetch(`${getApiBaseUrl()}/auth/verificar-email`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json'},
     body: JSON.stringify({ email }),
@@ -20,7 +20,7 @@ export async function checkEmailExists(email) {
 export async function registerUser({ nombre, apellido, email, password, esGrupo, plazaId }) {
   try {
     
-    const response = await fetch(`${getApiBaseUrl()}/registro`, {
+    const response = await fetch(`${getApiBaseUrl()}/auth/registro`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -50,7 +50,7 @@ export async function registerUser({ nombre, apellido, email, password, esGrupo,
 
 export async function loginUser({ email, password }) {
   try {
-    const response = await fetch(`${getApiBaseUrl()}/login`, {
+    const response = await fetch(`${getApiBaseUrl()}/auth/login`, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       credentials: 'include',
@@ -70,7 +70,7 @@ export async function loginUser({ email, password }) {
   }
 }
 export const logoutUser = async () => {
-  const response = await fetch(`${getApiBaseUrl()}/logout`,{
+  const response = await fetch(`${getApiBaseUrl()}/auth/logout`,{
     method: 'POST',
     credentials: 'include'
   });
@@ -79,3 +79,9 @@ export const logoutUser = async () => {
   }
   return await response.json();
 }
+
+export const verificarSesion = async () => {
+  const res = await fetch(`${getApiBaseUrl()}/auth/me`, { credentials: 'include' });
+  if (!res.ok) throw new Error('Sin sesión');
+  return res.json(); // { usuario: {...} }
+};

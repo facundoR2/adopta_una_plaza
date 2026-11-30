@@ -1,6 +1,10 @@
-import '../styles/components/footer.css';
-
-function Footer({ onGoToPlazas }) {
+import { Link } from 'react-router-dom';
+import { rutaPorRol, useAuth } from '../context/AuthContext';
+import '../styles/components/Footer.css';
+import { MapPin, Mail } from 'lucide-react';
+function Footer() {
+  const { user } = useAuth()
+  const año = new Date().getFullYear()
   return (
     <footer className="main-footer">
       <div className="footer-container">
@@ -12,25 +16,32 @@ function Footer({ onGoToPlazas }) {
         <div className="footer-col">
           <h4>Navegación</h4>
           <ul>
-            <li>
-              <button className="footer-link" type="button" onClick={onGoToPlazas}>
-                Ver Plazas
-              </button>
-            </li>
+            <li><Link className="footer-link" to="/plazas">Ver Plazas</Link></li>
+            <li><Link className='footer-link' to="/bases">Bases y condiciones</Link></li>
             <li><a href="#actividades">Calendario de Actividades</a></li>
-            <li><a href="#voluntarios">Unirse como Voluntario</a></li>
+            <li>
+              {user
+              ? <Link className='footer-link' to={rutaPorRol(user.rol)}>Mi panel</Link>
+            : <Link className='footer-link' to="/registro">Crear cuenta</Link>}
+            </li>
           </ul>
         </div>
 
         <div className="footer-col">
           <h4>Contacto</h4>
-          <p>📍 Río Grande, Tierra del Fuego</p>
-          <p>✉️ contacto@adoptaunaplaza.org</p>
+          <div className='footer-row'>
+            <p><MapPin className='footer-icon'></MapPin> Río Grande, Tierra del Fuego</p>
+            
+          </div>
+          <div className='footer-row'>
+            <p><Mail className='footer-icon'></Mail> contacto@adoptaunaplaza.org</p>
+          </div>
+          
         </div>
       </div>
 
       <div className="footer-bottom">
-        <p>© 2026 Adoptá una Plaza. Todos los derechos reservados.</p>
+        <p>© {año} Adoptá una Plaza. Todos los derechos reservados.</p>
       </div>
     </footer>
   )

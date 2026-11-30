@@ -8,6 +8,7 @@ const Plaza = require('../models/Plaza');
 const Actividad = require('../models/Actividad');
 const Adopcion = require('../models/Adopcion');
 const Avance = require('../models/Avance');
+const Jornada = require('../models/Jornada');
 
 beforeAll(async () => {
     await connect();
@@ -52,6 +53,17 @@ const crearPlazaYActividad = async () => {
 };
 
 describe('POST /api/avances', () => {
+    beforeEach(async () => {
+        const ahora = new Date();
+        await Jornada.create({
+            codigo: 'JORNADA-TEST',
+            fechaInicio: new Date(ahora.getTime() - 60_000),
+            fechaFin: new Date(ahora.getTime() + 60_000),
+            estado: 'en_curso',
+            plazas: []
+        });
+    });
+
     test('un usuario con Adopcion activa de la plaza puede subir un avance', async () => {
         const { actividad, plaza } = await crearPlazaYActividad();
         const usuario = await crearUsuario('vecino-adoptante@test.com');
@@ -61,13 +73,42 @@ describe('POST /api/avances', () => {
         const res = await agente.post('/api/avances').send({
             actividad: actividad._id,
             texto: 'Pintamos los bancos del sector norte',
-            fotos: ['https://ejemplo.com/foto1.jpg']
+            fotos: ['https://res.cloudinary.com/test-cloud/image/upload/v123/avances/foto1.jpg']
         });
 
         expect(res.status).toBe(201);
         expect(res.body.texto).toBe('Pintamos los bancos del sector norte');
         expect(res.body.fotos.length).toBe(1);
         expect(res.body.usuario.nombre).toBeDefined();
+    });
+
+    test('rechaza fotos que no sean imágenes de Cloudinary', async () => {
+        const { actividad, plaza } = await crearPlazaYActividad();
+        const usuario = await crearUsuario('vecino-foto-invalida@test.com');
+        await Adopcion.create({ usuario: usuario._id, plaza: plaza._id, estado: 'activa' });
+
+        const agente = await loguear('vecino-foto-invalida@test.com');
+        const res = await agente.post('/api/avances').send({
+            actividad: actividad._id,
+            fotos: ['https://example.com/foto.jpg']
+        });
+
+        expect(res.status).toBe(400);
+        expect(res.body.mensaje).toMatch(/Cloudinary/);
+    });
+
+    test('rechaza URLs de Cloudinary que no correspondan a una imagen', async () => {
+        const { actividad, plaza } = await crearPlazaYActividad();
+        const usuario = await crearUsuario('vecino-recurso-invalido@test.com');
+        await Adopcion.create({ usuario: usuario._id, plaza: plaza._id, estado: 'activa' });
+
+        const agente = await loguear('vecino-recurso-invalido@test.com');
+        const res = await agente.post('/api/avances').send({
+            actividad: actividad._id,
+            fotos: ['https://res.cloudinary.com/test-cloud/video/upload/v123/avances/video.mp4']
+        });
+
+        expect(res.status).toBe(400);
     });
 
     test('un usuario SIN Adopcion de esa plaza no puede subir el avance', async () => {

@@ -1,14 +1,14 @@
 const express = require('express');
-const {verificarToken} = require("../middlewares/authMiddleware");
-const { obtenerPlazasAsociadas } = require('../controllers/usuarioController');
+const { verificarToken } = require("../middlewares/authMiddleware");
+const { obtenerPlazasAsociadas, adoptarPlaza } = require('../controllers/usuarioController');
 const router = express.Router();
 
 //rutas para funcionalidades de usuario.
 
 router.get('/mis-plazas', verificarToken, obtenerPlazasAsociadas );
 
-//ruta para agregar avances (PROX).
+//adoptar una plaza.
+router.post('/adopcion', verificarToken, adoptarPlaza);
 
-//ruta para modificar avances(PROX).
 
 module.exports = router;
